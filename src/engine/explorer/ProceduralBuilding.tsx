@@ -1,0 +1,345 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, type MutableRefObject } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { Html, Line } from '@react-three/drei'
+import * as THREE from 'three'
+import type { LaidOutFloor, LaidOutModel, LaidOutRoom, Segment } from './types'
+import { Furniture, B, Tree, Pine, type Mats } from './Furniture'
+import { HotspotMarker } from '@/engine/hotspot'
+import { categoryMeta } from '@/data/hospital'
+
+const box = new THREE.BoxGeometry(1, 1, 1)
+type Tag = 'wall' | 'facade' | undefined
+function mk(color: string, o: { opacity?: number; roughness?: number; metalness?: number; tag?: Tag; emissive?: string } = {}) {
+  const m = new THREE.MeshStandardMaterial({ color, roughness: o.roughness ?? 0.75, metalness: o.metalness ?? 0.02, transparent: (o.opacity ?? 1) < 1, opacity: o.opacity ?? 1 })
+  if (o.emissive) m.emissive = new THREE.Color(o.emissive)
+  m.userData = { base: o.opacity ?? 1, tag: o.tag }
+  return m
+}
+function makeMats(): Mats & { wall: THREE.Material; slab: THREE.Material; glass: THREE.Material; fin: THREE.Material; core: THREE.Material; corridor: THREE.Material } {
+  return {
+    white: mk('#f6f6f1'), wood: mk('#b98f63', { roughness: 0.6 }), teal: mk('#087f83'), dark: mk('#172b30', { roughness: 0.4 }), sage: mk('#b8d5c5'),
+    green: mk('#7fb08a'), leaf: mk('#4a7d6c'), steel: mk('#c9d3d3', { metalness: 0.4, roughness: 0.4 }), water: mk('#7ec3cf', { opacity: 0.85 }), warm: mk('#e9d6b4'), alert: mk('#e06a5f'),
+    wall: mk('#fbfbf7', { tag: 'wall' }), slab: mk('#f2f2ec'), glass: mk('#6fb3b5', { opacity: 0.3, roughness: 0.1, metalness: 0.2, tag: 'facade' }),
+    fin: mk('#b98f63', { tag: 'facade', roughness: 0.55 }), core: mk('#dfeae5', { tag: 'wall' }), corridor: mk('#e9efe9'),
+  }
+}
+
+export interface BuildingProps {
+  model: LaidOutModel
+  explodeRef: MutableRefObject<number>
+  isolatedFloor: string | null
+  isolationMode: 'ghost' | 'hide'
+  transparentWalls: boolean
+  selectedRoomId: string | null
+  hoveredRoomId: string | null
+  routeSegments: Segment[]
+  showRoute: boolean
+  showHotspots: boolean
+  interactive: boolean
+  onSelectRoom: (r: LaidOutRoom) => void
+  onHoverRoom: (id: string | null) => void
+}
+
+export function ProceduralBuilding(p: BuildingProps) {
+  const { model } = p
+  const lengths = useMemo(() => p.routeSegments.map((s) => polyLength(s.points)), [p.routeSegments])
+  const total = lengths.reduce((a, b) => a + b, 0)
+  return (
+    <group>
+      {model.floors.map((f) => (
+        <Floor key={f.id} floor={f} {...p} seg={p.routeSegments.map((s, i) => ({ s, i })).find(({ s }) => s.level === f.level)} segOffset={(() => { const idx = p.routeSegments.findIndex((s) => s.level === f.level); return idx <= 0 ? 0 : lengths.slice(0, idx).reduce((a, b) => a + b, 0) })()} segLen={(() => { const idx = p.routeSegments.findIndex((s) => s.level === f.level); return idx < 0 ? 0 : lengths[idx] })()} totalLen={total} isTop={f.level === model.floors.length} />
+      ))}
+      <Entrance model={model} />
+    </group>
+  )
+}
+const polyLength = (pts: [number, number][]) => pts.reduce((a, pt, i) => (i ? a + Math.hypot(pt[0] - pts[i - 1][0], pt[1] - pts[i - 1][1]) : 0), 0)
+
+function Entrance({ model }: { model: LaidOutModel }) {
+  const lobby = model.roomById(model.spec.entranceRoomId)
+  const m = useMemo(() => ({ white: mk('#f6f6f1'), teal: mk('#087f83'), wood: mk('#8a6f55'), leaf: mk('#4a7d6c'), green: mk('#7fb08a'), path: mk('#e7e3d6') }), [])
+  if (!lobby) return null
+  const z = model.spec.footprint.d / 2
+  return (
+    <group position={[lobby.doorX, 0, z]}>
+      <B p={[0, 0.02, 2.2]} s={[3, 0.05, 5]} m={m.path} />
+      <B p={[0, 3.0, 1.1]} s={[6, 0.14, 3.6]} m={m.white} />
+      <B p={[-2.7, 1.5, 2.6]} s={[0.14, 3, 0.14]} m={m.teal} />
+      <B p={[2.7, 1.5, 2.6]} s={[0.14, 3, 0.14]} m={m.teal} />
+      <Html position={[0, 3.55, 2.6]} center distanceFactor={14} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+        <div className="whitespace-nowrap rounded-full bg-teal-deep px-4 py-1.5 font-display text-sm font-extrabold tracking-[0.2em] text-white shadow-lg">HEXA · PINTU UTAMA</div>
+      </Html>
+    </group>
+  )
+}
+
+interface FloorProps extends BuildingProps {
+  floor: LaidOutFloor
+  isTop: boolean
+  seg?: { s: Segment; i: number }
+  segOffset: number
+  segLen: number
+  totalLen: number
+}
+
+function Floor({ floor, model, explodeRef, isolatedFloor, isolationMode, transparentWalls, selectedRoomId, hoveredRoomId, showRoute, showHotspots, interactive, onSelectRoom, onHoverRoom, isTop, seg, segOffset, segLen, totalLen }: FloorProps) {
+  const spec = model.spec
+  const { w, d } = spec.footprint
+  const H = spec.floorHeight
+  const mats = useMemo(makeMats, [])
+  const group = useRef<THREE.Group>(null)
+  const opacity = useRef(1)
+  const wallF = useRef(1)
+  const facadeF = useRef(1)
+  const list = useRef<THREE.Material[]>([])
+
+  useLayoutEffect(() => {
+    const set = new Set<THREE.Material>()
+    group.current?.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && (m as THREE.Material).userData) set.add(m) })
+    list.current = [...set]
+  })
+  useEffect(() => () => { Object.values(mats).forEach((m) => m.dispose()) }, [mats])
+
+  useFrame((_, dt) => {
+    const g = group.current; if (!g) return
+    const ex = explodeRef.current
+    g.position.y = (floor.level - 1) * H * (1 + ex * 1.05)
+    const dim = isolatedFloor && isolatedFloor !== floor.id
+    const tgt = dim ? (isolationMode === 'hide' ? 0 : 0.09) : 1
+    const k = 1 - Math.exp(-dt * 9)
+    opacity.current += (tgt - opacity.current) * k
+    wallF.current += ((transparentWalls ? 0.16 : 1) - wallF.current) * k
+    const ft = transparentWalls || isolatedFloor ? 0.12 : 1 - Math.min(1, ex * 2.5) * 0.85
+    facadeF.current += (ft - facadeF.current) * k
+    g.visible = opacity.current > 0.012
+    const o = opacity.current
+    for (const m of list.current) {
+      const mm = m as THREE.MeshStandardMaterial
+      const base = (mm.userData.base as number) ?? 1
+      const tag = mm.userData.tag as Tag
+      const f = tag === 'wall' ? wallF.current : tag === 'facade' ? facadeF.current : 1
+      const v = o * base * f
+      mm.opacity = v
+      const tr = v < 0.995
+      if (mm.transparent !== tr) { mm.transparent = tr; mm.needsUpdate = true }
+      mm.depthWrite = !tr || v > 0.6
+    }
+  })
+
+  const interactiveFloor = !isolatedFloor || isolatedFloor === floor.id
+  const hotspotsOn = showHotspots && interactiveFloor
+  const Hw = H - 0.4
+  const t = 0.12
+
+  // titik rute
+  const routePts = useMemo(() => seg?.s.points.map(([x, z]) => new THREE.Vector3(x, 0.22, z)) ?? [], [seg])
+
+  return (
+    <group ref={group} name={`floor-${floor.level}`}>
+      {/* slab dengan overhang tropis */}
+      <B p={[0, -0.14, 0]} s={[w + 0.7, 0.28, d + 0.7]} m={mats.slab} />
+      <B p={[0, -0.28, 0]} s={[w + 0.3, 0.06, d + 0.3]} m={mats.dark} />
+      <B p={[-(spec.coreWidth) / 2 + 0.0, 0.012, 0]} s={[w - spec.coreWidth, 0.02, spec.corridorWidth]} m={mats.corridor} />
+
+      {/* inti vertikal: lift & tangga */}
+      <group position={[model.coreX, 0, 0]}>
+        <B p={[0, Hw / 2, 0]} s={[spec.coreWidth - 0.2, Hw, d - 0.4]} m={mats.core} />
+        <B p={[0, 1.1, spec.corridorWidth / 2 + 0.01]} s={[1.6, 2.2, 0.05]} m={mats.steel} />
+        <B p={[0, 1.1, -spec.corridorWidth / 2 - 0.01]} s={[1.6, 2.2, 0.05]} m={mats.steel} />
+        {Array.from({ length: 8 }).map((_, i) => <B key={i} p={[0, 0.1 + i * 0.12, 3.2 + i * 0.4 + 0.0]} s={[1.6, 0.2 + i * 0.12, 0.38]} m={mats.white} />)}
+      </group>
+
+      {/* ruangan */}
+      {floor.rooms.map((r) => (
+        <Room key={r.id} room={r} mats={mats} Hw={Hw} t={t} corridor={spec.corridorWidth}
+          selected={selectedRoomId === r.id} hovered={hoveredRoomId === r.id} dimmed={!!selectedRoomId && selectedRoomId !== r.id}
+          interactive={interactive}
+          canHit={() => interactiveFloor}
+          onSelect={onSelectRoom} onHover={onHoverRoom} showHotspot={hotspotsOn} />
+      ))}
+
+      {/* fasad: kaca + sirip kayu vertikal */}
+      <Facade w={w} d={d} Hw={Hw} mats={mats} entranceX={floor.level === 1 ? model.roomById(spec.entranceRoomId)?.doorX ?? 0 : null} />
+
+      {/* rute ilustratif */}
+      {showRoute && seg && routePts.length > 1 && <RouteLayer pts={routePts} offset={segOffset} len={segLen} total={totalLen} />}
+
+      {/* atap pada lantai teratas — berlubang di atas Healing Garden */}
+      {isTop && <Roof w={w} d={d} H={H} model={model} mats={mats} />}
+
+      {/* label lantai */}
+      <Html position={[-w / 2 - 1.4, 0.4, d / 2 + 0.6]} zIndexRange={[5, 0]} style={{ pointerEvents: 'none', opacity: interactiveFloor ? 1 : 0.3 }}>
+        <div className="whitespace-nowrap rounded-full border border-white/60 bg-white/80 px-3 py-1 font-display text-[11px] font-bold text-teal-deep shadow backdrop-blur">{floor.name} · {floor.tagline}</div>
+      </Html>
+    </group>
+  )
+}
+
+function Facade({ w, d, Hw, mats, entranceX }: { w: number; d: number; Hw: number; mats: ReturnType<typeof makeMats>; entranceX: number | null }) {
+  const fins = useRef<THREE.InstancedMesh>(null)
+  const n = Math.floor(w / 1.0)
+  useLayoutEffect(() => {
+    const im = fins.current; if (!im) return
+    const o = new THREE.Object3D()
+    let i = 0
+    for (const side of [-1, 1]) for (let k = 0; k <= n; k++) {
+      const x = -w / 2 + (k * w) / n
+      if (side === 1 && entranceX !== null && Math.abs(x - entranceX) < 3.1) { o.scale.set(0, 0, 0) } else o.scale.set(0.1, Hw, 0.36)
+      o.position.set(x, Hw / 2, side * (d / 2 + 0.2))
+      o.updateMatrix(); im.setMatrixAt(i++, o.matrix)
+    }
+    im.instanceMatrix.needsUpdate = true
+  }, [w, d, Hw, n, entranceX])
+  return (
+    <group>
+      <mesh geometry={box} material={mats.glass} position={[0, Hw / 2, d / 2 + 0.02]} scale={[w, Hw, 0.04]} />
+      <mesh geometry={box} material={mats.glass} position={[0, Hw / 2, -d / 2 - 0.02]} scale={[w, Hw, 0.04]} />
+      <mesh geometry={box} material={mats.glass} position={[w / 2 + 0.02, Hw / 2, 0]} scale={[0.04, Hw, d]} />
+      <mesh geometry={box} material={mats.glass} position={[-w / 2 - 0.02, Hw / 2, 0]} scale={[0.04, Hw, d]} />
+      <instancedMesh ref={fins} args={[box, mats.fin, (n + 1) * 2]} frustumCulled={false} />
+    </group>
+  )
+}
+
+function Roof({ w, d, H, model, mats }: { w: number; d: number; H: number; model: LaidOutModel; mats: ReturnType<typeof makeMats> }) {
+  const geo = useMemo(() => {
+    const ow = w + 2.6, od = d + 2.6
+    const s = new THREE.Shape()
+    s.moveTo(-ow / 2, -od / 2); s.lineTo(ow / 2, -od / 2); s.lineTo(ow / 2, od / 2); s.lineTo(-ow / 2, od / 2); s.closePath()
+    const gardens = model.rooms.filter((r) => r.furniture === 'garden' && r.level === model.floors.length)
+    for (const g of gardens) {
+      const h = new THREE.Path()
+      const x0 = g.cx - g.w / 2 + 0.4, x1 = g.cx + g.w / 2 - 0.4, y0 = -(g.cz + g.d / 2) + 0.4, y1 = -(g.cz - g.d / 2) - 0.4
+      h.moveTo(x0, y0); h.lineTo(x0, y1); h.lineTo(x1, y1); h.lineTo(x1, y0); h.closePath(); s.holes.push(h)
+    }
+    const g = new THREE.ExtrudeGeometry(s, { depth: 0.22, bevelEnabled: false })
+    g.rotateX(-Math.PI / 2)
+    return g
+  }, [w, d, model])
+  useEffect(() => () => geo.dispose(), [geo])
+  return (
+    <group position={[0, H - 0.4, 0]}>
+      <mesh geometry={geo} material={mats.slab} position={[0, 0, 0]} />
+      <B p={[0, 0.3, -d / 2 - 1.1]} s={[w + 2.6, 0.18, 0.1]} m={mats.teal} />
+    </group>
+  )
+}
+
+interface RoomProps {
+  room: LaidOutRoom; mats: ReturnType<typeof makeMats>; Hw: number; t: number; corridor: number
+  selected: boolean; hovered: boolean; dimmed: boolean; interactive: boolean; showHotspot: boolean
+  canHit: () => boolean
+  onSelect: (r: LaidOutRoom) => void; onHover: (id: string | null) => void
+}
+function Room({ room, mats, Hw, t, selected, hovered, dimmed, interactive, canHit, onSelect, onHover, showHotspot }: RoomProps) {
+  const tile = useMemo(() => mk(categoryMeta[room.category].color, { roughness: 0.9, emissive: '#000000' }), [room.category])
+  const glow = useRef<THREE.Mesh>(null)
+  const garden = room.furniture === 'garden'
+  useEffect(() => () => tile.dispose(), [tile])
+  useFrame((_, dt) => {
+    const e = tile.emissive
+    const target = selected ? 0.55 : hovered ? 0.25 : 0
+    const k = 1 - Math.exp(-dt * 10)
+    const cur = (tile.userData.em as number) ?? 0
+    const next = cur + (target - cur) * k
+    tile.userData.em = next
+    e.set('#0fb2b6').multiplyScalar(next)
+    if (glow.current) { const m = glow.current.material as THREE.MeshBasicMaterial; m.opacity = (selected ? 0.22 + Math.sin(performance.now() / 380) * 0.06 : 0) * (m.userData.f ?? 1); glow.current.visible = selected }
+  })
+  const w = room.w, d = room.d
+  const doorSide = room.side === 'N' ? 1 : -1 // arah pintu (menuju koridor) pada sumbu z lokal
+  const doorW = 1.3
+  const handlers = interactive ? {
+    onClick: (e: { stopPropagation: () => void }) => { if (!canHit()) return; e.stopPropagation(); onSelect(room) },
+    onPointerOver: (e: { stopPropagation: () => void }) => { if (!canHit()) return; e.stopPropagation(); onHover(room.id); document.body.style.cursor = 'pointer' },
+    onPointerOut: () => { onHover(null); document.body.style.cursor = '' },
+  } : {}
+  return (
+    <group position={[room.cx, 0, room.cz]} {...handlers}>
+      <mesh geometry={box} material={tile} position={[0, 0.03, 0]} scale={[w - 0.04, 0.06, d - 0.04]} />
+      {!garden && (
+        <>
+          {/* dinding belakang & samping */}
+          <B p={[0, Hw / 2, -doorSide * (d / 2 - t / 2)]} s={[w - 0.04, Hw, t]} m={mats.wall} />
+          <B p={[-(w / 2 - t / 2), Hw / 2, 0]} s={[t, Hw, d - 0.04]} m={mats.wall} />
+          <B p={[w / 2 - t / 2, Hw / 2, 0]} s={[t, Hw, d - 0.04]} m={mats.wall} />
+          {/* dinding koridor dengan celah pintu */}
+          <B p={[-(w / 4 + doorW / 4), Hw / 2, doorSide * (d / 2 - t / 2)]} s={[w / 2 - doorW / 2, Hw, t]} m={mats.wall} />
+          <B p={[w / 4 + doorW / 4, Hw / 2, doorSide * (d / 2 - t / 2)]} s={[w / 2 - doorW / 2, Hw, t]} m={mats.wall} />
+          <B p={[0, Hw - 0.3, doorSide * (d / 2 - t / 2)]} s={[doorW, 0.6, t]} m={mats.wall} />
+          {/* jendela: aksen kaca pada dinding belakang */}
+          <B p={[0, Hw * 0.55, -doorSide * (d / 2 - t / 2 - 0.02)]} s={[Math.min(w * 0.55, 4), 0.9, 0.04]} m={mats.glass} />
+        </>
+      )}
+      {garden && <>
+        <B p={[0, 0.3, doorSide * (d / 2 - 0.1)]} s={[w - 0.04, 0.6, 0.12]} m={mats.wood} />
+        <B p={[0, 0.3, -doorSide * (d / 2 - 0.1)]} s={[w - 0.04, 0.6, 0.12]} m={mats.wood} />
+      </>}
+      <Furniture room={room} m={mats} />
+      {/* volume highlight */}
+      <mesh ref={glow} geometry={box} position={[0, Hw / 2, 0]} scale={[w - 0.1, Hw, d - 0.1]} visible={false} renderOrder={3}>
+        <meshBasicMaterial color="#19d3d6" transparent opacity={0} depthWrite={false} />
+      </mesh>
+      {dimmed && null}
+      {showHotspot && (
+        <HotspotMarker hotspot={{ id: room.id, label: room.name, title: room.name, description: room.description, position: [0, Hw + 0.35, 0] }} active={selected} onSelect={() => { onSelect(room) }} />
+      )}
+    </group>
+  )
+}
+
+/** Garis rute putus-putus beranimasi + marker yang bergerak sepanjang jalur. */
+function RouteLayer({ pts, offset, len, total }: { pts: THREE.Vector3[]; offset: number; len: number; total: number }) {
+  const marker = useRef<THREE.Mesh>(null)
+  const lineRef = useRef<{ material: { dashOffset: number } } | null>(null)
+  const cum = useMemo(() => { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + pts[i].distanceTo(pts[i - 1])); return c }, [pts])
+  useFrame(({ clock }) => {
+    const speed = 5
+    const cycle = total / speed + 1.2
+    const tt = (clock.elapsedTime % cycle) * speed
+    const local = tt - offset
+    const m = marker.current
+    if (m) {
+      const active = local >= 0 && local <= len
+      m.visible = active
+      if (active) {
+        let i = 1
+        while (i < cum.length - 1 && cum[i] < local) i++
+        const f = (local - cum[i - 1]) / Math.max(0.0001, cum[i] - cum[i - 1])
+        m.position.lerpVectors(pts[i - 1], pts[i], Math.min(1, Math.max(0, f))); m.position.y = 0.55
+      }
+    }
+    if (lineRef.current) lineRef.current.material.dashOffset = -clock.elapsedTime * 0.8
+  })
+  return (
+    <group renderOrder={10}>
+      <Line ref={lineRef as never} points={pts} color="#0fb2b6" lineWidth={3.2} dashed dashSize={0.45} gapSize={0.3} depthTest={false} transparent />
+      <mesh position={pts[pts.length - 1]} renderOrder={11}><sphereGeometry args={[0.22, 16, 12]} /><meshBasicMaterial color="#e06a5f" depthTest={false} transparent /></mesh>
+      <mesh ref={marker} renderOrder={12}><sphereGeometry args={[0.3, 20, 16]} /><meshBasicMaterial color="#ffffff" depthTest={false} transparent /></mesh>
+    </group>
+  )
+}
+
+/** Dekorasi tanah: taman, pohon, jalur masuk. */
+export function Grounds({ model }: { model: LaidOutModel }) {
+  const { w, d } = model.spec.footprint
+  const m = useMemo(() => ({ wood: mk('#8a6f55'), leaf: mk('#4a7d6c'), green: mk('#7fb08a'), lawn: mk('#cfe3d3'), lawn2: mk('#b8d5c5') }), [])
+  const trees = useMemo(() => {
+    const a: { p: [number, number, number]; s: number; pine: boolean }[] = []
+    for (let i = 0; i < 26; i++) {
+      const ang = (i / 26) * Math.PI * 2 + 0.2
+      const rx = w / 2 + 5 + ((i * 37) % 7) * 0.55, rz = d / 2 + 4 + ((i * 53) % 5) * 0.6
+      const x = Math.cos(ang) * rx, z = Math.sin(ang) * rz
+      if (z > d / 2 && Math.abs(x) < 6) continue
+      a.push({ p: [x, 0, z], s: 1.1 + ((i * 17) % 5) * 0.28, pine: i % 4 === 0 })
+    }
+    return a
+  }, [w, d])
+  return (
+    <group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.34, 0]}><circleGeometry args={[Math.max(w, d) * 1.25, 64]} /><meshStandardMaterial color="#d9e8dd" roughness={1} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.33, 0]}><circleGeometry args={[Math.max(w, d) * 0.78, 64]} /><meshStandardMaterial color="#e6efe6" roughness={1} /></mesh>
+      {trees.map((t, i) => t.pine ? <Pine key={i} p={[t.p[0], -0.33, t.p[2]]} s={t.s} m={m.leaf} /> : <Tree key={i} p={[t.p[0], -0.33, t.p[2]]} s={t.s} m={m} />)}
+    </group>
+  )
+}

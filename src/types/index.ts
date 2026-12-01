@@ -1,0 +1,3 @@
+export interface Service { id: string; slug: string; name: string; short: string; description: string; icon: string; specialty: string; tone: string; size: 'lg' | 'md' | 'sm' | 'wide'; highlights: string[]; roomId?: string }
+export interface Doctor { id: string; name: string; title: string; specialtyId: string; specialty: string; days: string[]; hours: string; room: string; experience: number; languages: string[]; bio: string; services: string[]; tone: string; slotsDemo: string[] }
+export interface Facility { id: string; slug: string; name: string; short: string; description: string; kind: string; features: string[] }

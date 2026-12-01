@@ -1,0 +1,87 @@
+import { useEffect, useMemo, useRef } from 'react'
+import { animate } from 'framer-motion'
+import type { LaidOutModel, Segment } from './types'
+import { categoryMeta } from '@/data/hospital'
+import { useReducedMotion } from '@/engine/motion'
+
+interface Props {
+  model: LaidOutModel
+  level: number
+  selectedRoomId?: string | null
+  hoveredRoomId?: string | null
+  highlightIds?: string[]
+  segment?: Segment
+  /** animasikan marker bergerak sepanjang rute (key berubah → ulang) */
+  animateKey?: string | number
+  onSelectRoom?: (id: string) => void
+  onHoverRoom?: (id: string | null) => void
+  className?: string
+}
+
+/** Denah 2D SVG: alternatif statis yang ringan & aksesibel untuk 3D, juga dipakai Patient Journey. */
+export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highlightIds, segment, animateKey, onSelectRoom, onHoverRoom, className }: Props) {
+  const { w, d } = model.spec.footprint
+  const cw = model.spec.corridorWidth
+  const pad = 3.2
+  const floor = model.floors.find((f) => f.level === level)!
+  const reduced = useReducedMotion()
+  const pathRef = useRef<SVGPathElement>(null)
+  const markerRef = useRef<SVGGElement>(null)
+  const dStr = useMemo(() => (segment ? 'M' + segment.points.map((p) => `${p[0]} ${p[1]}`).join(' L') : ''), [segment])
+
+  useEffect(() => {
+    const path = pathRef.current, marker = markerRef.current
+    if (!path || !marker || !segment) return
+    const len = path.getTotalLength()
+    path.style.strokeDasharray = `${len}`
+    const place = (t: number) => { const pt = path.getPointAtLength(len * t); marker.setAttribute('transform', `translate(${pt.x} ${pt.y})`) }
+    if (reduced) { path.style.strokeDashoffset = '0'; place(1); return }
+    const c = animate(0, 1, { duration: Math.min(3.2, 0.9 + len * 0.09), ease: [0.45, 0, 0.2, 1], onUpdate: (t) => { path.style.strokeDashoffset = `${len * (1 - t)}`; place(t) } })
+    return () => c.stop()
+  }, [dStr, animateKey, reduced, segment])
+
+  return (
+    <svg viewBox={`${-w / 2 - pad} ${-d / 2 - pad} ${w + pad * 2} ${d + pad * 2}`} className={className} role="group" aria-label={`Denah ${floor.name}`}>
+      <rect x={-w / 2 - 0.4} y={-d / 2 - 0.4} width={w + 0.8} height={d + 0.8} rx="1.2" fill="#f8f8f2" stroke="#103f43" strokeOpacity=".18" strokeWidth=".12" />
+      <rect x={-w / 2} y={-cw / 2} width={w - model.spec.coreWidth} height={cw} fill="#e8f3ef" />
+      <g>
+        <rect x={model.coreX - model.spec.coreWidth / 2} y={-d / 2} width={model.spec.coreWidth} height={d} fill="#dfeae5" />
+        <text x={model.coreX} y={-0.3} textAnchor="middle" fontSize=".7" fontWeight="700" fill="#103f43" opacity=".7">LIFT &amp;</text>
+        <text x={model.coreX} y={0.5} textAnchor="middle" fontSize=".7" fontWeight="700" fill="#103f43" opacity=".7">TANGGA</text>
+      </g>
+      {floor.rooms.map((r) => {
+        const sel = selectedRoomId === r.id, hov = hoveredRoomId === r.id, hl = highlightIds?.includes(r.id)
+        const fill = categoryMeta[r.category].color
+        return (
+          <g key={r.id} tabIndex={onSelectRoom ? 0 : undefined} role={onSelectRoom ? 'button' : undefined} aria-label={r.name} aria-pressed={onSelectRoom ? sel : undefined}
+            onClick={() => onSelectRoom?.(r.id)} onKeyDown={(e) => { if (onSelectRoom && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onSelectRoom(r.id) } }}
+            onPointerEnter={() => onHoverRoom?.(r.id)} onPointerLeave={() => onHoverRoom?.(null)} style={{ cursor: onSelectRoom ? 'pointer' : 'default', outline: 'none' }}>
+            <rect x={r.cx - r.w / 2 + 0.06} y={r.cz - r.d / 2 + 0.06} width={r.w - 0.12} height={r.d - 0.12} rx=".25" fill={fill} fillOpacity={sel ? 1 : hl ? 0.95 : hov ? 0.85 : 0.55} stroke={sel || hl ? '#103f43' : '#ffffff'} strokeWidth={sel || hl ? 0.18 : 0.1} style={{ transition: 'fill-opacity .25s' }} />
+            <rect x={r.doorX - 0.65} y={r.doorZ - 0.1} width="1.3" height=".2" fill="#f8f8f2" />
+            <text x={r.cx} y={r.cz + 0.25} textAnchor="middle" fontSize={r.w < 5 ? '.62' : '.72'} fontWeight="700" fill="#103f43" style={{ pointerEvents: 'none' }}>{wrap(r.name, r.w)[0]}</text>
+            {wrap(r.name, r.w)[1] && <text x={r.cx} y={r.cz + 1.0} textAnchor="middle" fontSize={r.w < 5 ? '.62' : '.72'} fontWeight="700" fill="#103f43" style={{ pointerEvents: 'none' }}>{wrap(r.name, r.w)[1]}</text>}
+          </g>
+        )
+      })}
+      {level === 1 && (() => { const l = model.roomById(model.spec.entranceRoomId)!; return (
+        <g><rect x={l.doorX - 1.4} y={d / 2 - 0.1} width="2.8" height=".3" fill="#087f83" /><text x={l.doorX} y={d / 2 + 1.6} textAnchor="middle" fontSize=".7" fontWeight="800" fill="#087f83">▲ PINTU MASUK</text></g>
+      ) })()}
+      {segment && (
+        <g>
+          <path d={dStr} fill="none" stroke="#fff" strokeWidth=".62" strokeLinecap="round" strokeLinejoin="round" opacity=".9" />
+          <path ref={pathRef} d={dStr} fill="none" stroke="#087f83" strokeWidth=".38" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx={segment.points[segment.points.length - 1][0]} cy={segment.points[segment.points.length - 1][1]} r=".55" fill="#e06a5f" stroke="#fff" strokeWidth=".15" />
+          <g ref={markerRef}><circle r=".95" fill="#087f83" opacity=".25" /><circle r=".5" fill="#fff" stroke="#087f83" strokeWidth=".2" /></g>
+        </g>
+      )}
+    </svg>
+  )
+}
+function wrap(name: string, w: number): [string, string?] {
+  const max = Math.floor(w * 1.25)
+  if (name.length <= max) return [name]
+  const parts = name.split(' ')
+  let a = parts[0]; let i = 1
+  while (i < parts.length && (a + ' ' + parts[i]).length <= max) { a += ' ' + parts[i]; i++ }
+  return [a, parts.slice(i).join(' ') || undefined]
+}
