@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
+import { OverlayCanvas } from '@/engine/hotspot/HtmlOverlay'
 import { CameraRig, type Goal } from '@/engine/explorer/CameraRig'
-import { HotspotMarker, type Hotspot } from '@/engine/hotspot'
+import { HotspotMarker } from '@/engine/hotspot/HotspotMarker'
+import type { Hotspot } from '@/engine/hotspot'
 import type { MriStep } from '@/data/procedures'
 
 const M = {
@@ -21,7 +23,7 @@ const M = {
 }
 const box = new THREE.BoxGeometry(1, 1, 1)
 
-function Scanner() {
+export function Scanner() {
   const geo = useMemo(() => {
     const w = 3.1, h = 3.0, r = 0.35
     const s = new THREE.Shape()
@@ -111,9 +113,9 @@ export default function MriScene({ step, hotspots, activeHotspot, onSelectHotspo
   const stepRef = useRef(step)
   useEffect(() => { stepRef.current = step }, [step])
   const controls = useRef<import('three-stdlib').OrbitControls | null>(null)
-  const goal: Goal = useMemo(() => focusPoint ? { pos: new THREE.Vector3(...focusPoint.position), target: new THREE.Vector3(...focusPoint.target) } : { pos: new THREE.Vector3(...step.cam), target: new THREE.Vector3(...step.target) }, [step, focusPoint])
+  const goal: Goal = useMemo(() => focusPoint ? { pos: new THREE.Vector3(...focusPoint.position), target: new THREE.Vector3(...focusPoint.target) } : { pos: new THREE.Vector3(...step.target).add(new THREE.Vector3(...step.cam).sub(new THREE.Vector3(...step.target)).multiplyScalar(1.4)), target: new THREE.Vector3(...step.target) }, [step, focusPoint])
   return (
-    <Canvas dpr={[1, 1.6]} camera={{ fov: 34, position: step.cam, near: 0.3, far: 100 }} gl={{ antialias: true, alpha: true }} aria-label="Visualisasi 3D ruang pemeriksaan MRI" onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping }}>
+    <OverlayCanvas dpr={[1, 1.6]} camera={{ fov: 34, position: step.cam, near: 0.3, far: 100 }} gl={{ antialias: true, alpha: true }} aria-label="Visualisasi 3D ruang pemeriksaan MRI" onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping }}>
       <hemisphereLight args={['#ffffff', '#b8d5c5', 1.3]} />
       <directionalLight position={[6, 9, 7]} intensity={2} color="#fff4e0" />
       <pointLight position={[0, 2.4, 0.5]} intensity={8} color="#9de6e2" distance={7} />
@@ -121,6 +123,6 @@ export default function MriScene({ step, hotspots, activeHotspot, onSelectHotspo
       {hotspots.map((h, i) => <HotspotMarker key={h.id} hotspot={h} index={i} active={activeHotspot === h.id} onSelect={onSelectHotspot} />)}
       <OrbitControls ref={controls as never} makeDefault enableDamping enablePan={false} minDistance={2.5} maxDistance={14} maxPolarAngle={Math.PI / 2.05} />
       <CameraRig goal={goal} nonce={`${step.id}|${nonce}|${focusPoint ? 'f' : ''}`} reduced={reduced} controls={controls} />
-    </Canvas>
+    </OverlayCanvas>
   )
 }

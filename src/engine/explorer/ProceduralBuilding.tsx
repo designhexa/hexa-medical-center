@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, type MutableRefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Html, Line } from '@react-three/drei'
+import { Line } from '@react-three/drei'
+import { HtmlOverlay as Html } from '@/engine/hotspot/HtmlOverlay'
 import * as THREE from 'three'
 import type { LaidOutFloor, LaidOutModel, LaidOutRoom, Segment } from './types'
 import { Furniture, B, Tree, Pine, type Mats } from './Furniture'
-import { HotspotMarker } from '@/engine/hotspot'
+import { HotspotMarker } from '@/engine/hotspot/HotspotMarker'
 import { categoryMeta } from '@/data/hospital'
 
 const box = new THREE.BoxGeometry(1, 1, 1)
@@ -168,7 +169,7 @@ function Floor({ floor, model, explodeRef, isolatedFloor, isolationMode, transpa
       {isTop && <Roof w={w} d={d} H={H} model={model} mats={mats} />}
 
       {/* label lantai */}
-      <Html position={[-w / 2 - 1.4, 0.4, d / 2 + 0.6]} zIndexRange={[5, 0]} style={{ pointerEvents: 'none', opacity: interactiveFloor ? 1 : 0.3 }}>
+      <Html position={[-w / 2 - 1.4, 0.4, d / 2 + 0.6]} zIndexRange={[5, 0]} style={{ pointerEvents: 'none', opacity: interactiveFloor ? 1 : isolationMode === 'hide' ? 0 : 0.3 }}>
         <div className="whitespace-nowrap rounded-full border border-white/60 bg-white/80 px-3 py-1 font-display text-[11px] font-bold text-teal-deep shadow backdrop-blur">{floor.name} · {floor.tagline}</div>
       </Html>
     </group>

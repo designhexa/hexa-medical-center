@@ -1,0 +1,53 @@
+import { useState } from 'react'
+import { useMotionValueEvent, useTransform } from 'framer-motion'
+import { Layers } from 'lucide-react'
+import { SceneSection, useSceneProgress, LazyMount } from '@/engine/scene'
+import { LazyExplorerCanvas } from '@/engine/explorer/LazyExplorerCanvas'
+import { FloorPlan2D } from '@/engine/explorer'
+import { hospital } from '@/data/hospital'
+import { LinkButton } from '@/components/ui/button'
+import { ViewportSkeleton } from '@/components/shared/Skeleton'
+import { useReducedMotion } from '@/engine/motion'
+import { supportsWebGL } from '@/utils/webgl'
+import { cn } from '@/utils/cn'
+
+function Inner() {
+  const p = useSceneProgress()
+  const reduced = useReducedMotion()
+  const explode = useTransform(p, [0.12, 0.55], [0, 1])
+  const [stage, setStage] = useState(reduced ? -1 : -1)
+  const [webgl] = useState(() => supportsWebGL())
+  useMotionValueEvent(p, 'change', (v) => setStage(v < 0.62 ? -1 : Math.min(3, Math.floor(((v - 0.62) / 0.38) * 4))))
+  const floors = [...hospital.floors].reverse()
+  const activeFloor = stage >= 0 ? hospital.floors[stage] : null
+  return (
+    <div className="relative grid h-full min-h-[680px] bg-gradient-to-b from-[#dcebe4] via-[#eaf3ee] to-[#f8f8f2] lg:grid-cols-[minmax(340px,430px)_1fr]">
+      <div className="relative z-10 flex flex-col justify-end p-4 pt-24 lg:justify-center lg:p-12 lg:pt-12">
+        <div className="rounded-[var(--radius-card)] glass p-6 shadow-[var(--shadow-float)] lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none lg:[border:0]">
+          <p className="eyebrow">Scene 03 · Explore Our Facilities</p>
+          <h2 className="display-lg mt-3 text-teal-deep">Setiap lantai, satu cerita.</h2>
+          <p className="mt-3 hidden text-ink/70 sm:block">Gulir untuk memisahkan gedung menjadi empat lantai. Putar model dengan menyeret.</p>
+          <ol className="mt-5 hidden space-y-1.5 sm:block" aria-label="Daftar lantai">
+            {floors.map((f) => { const on = activeFloor?.id === f.id; return (
+              <li key={f.id} className={cn('flex items-center gap-3 rounded-2xl px-4 py-2.5 transition-all duration-500', on ? 'bg-teal-deep text-white shadow-[var(--shadow-float)]' : 'bg-white/60 text-teal-deep/80')}>
+                <span className="font-display text-xl font-extrabold">{f.level}</span><span><span className="block font-display text-sm font-bold">{f.name}</span><span className={cn('text-xs', on ? 'text-white/75' : 'text-ink/55')}>{f.tagline}</span></span>
+              </li>) })}
+          </ol>
+          <LinkButton to="/explore" size="lg" className="mt-6 w-full sm:w-auto"><Layers size={18} /> Buka Hospital Explorer</LinkButton>
+        </div>
+      </div>
+      <div className="absolute inset-0 lg:static">
+        {webgl ? (
+          <LazyMount rootMargin="500px" className="h-full w-full" fallback={<ViewportSkeleton label="Menyiapkan model 3D…" />}>
+            <LazyExplorerCanvas model={hospital} explode={explode} variant="embedded" isolatedFloor={activeFloor?.id ?? null} isolationMode="ghost" showRoute={false} reducedMotion={reduced} autoRotate={!reduced} />
+          </LazyMount>
+        ) : (
+          <div className="grid h-full place-items-center p-6 pt-24"><FloorPlan2D model={hospital} level={(activeFloor?.level ?? 1)} className="max-h-[60vh] w-full max-w-2xl" /></div>
+        )}
+      </div>
+    </div>
+  )
+}
+export function FacilitiesScene() {
+  return <SceneSection id="fasilitas" label="Jelajahi fasilitas — gedung 3D" scrollLength={320}><Inner /></SceneSection>
+}

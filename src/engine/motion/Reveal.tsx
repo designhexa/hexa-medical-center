@@ -34,28 +34,19 @@ const maskLine: Variants = {
   hidden: { y: '110%' },
   show: (i: number) => ({ y: '0%', transition: { duration: 1, delay: 0.08 * i, ease } }),
 }
-/** Text mask reveal: tiap baris naik dari balik mask. `lines` = array baris teks. */
+/** Text mask reveal: tiap baris naik dari balik mask. `lines` = array baris teks.
+ *  Trigger dipasang pada wrapper (bukan pada baris yang di-clip) agar IntersectionObserver bekerja. */
 export function MaskReveal({ lines, className, lineClassName, trigger = 'view' }: { lines: ReactNode[]; className?: string; lineClassName?: string; trigger?: 'view' | 'mount' }) {
   const reduced = useReducedMotion()
+  const common = reduced ? { initial: 'show' } : trigger === 'mount' ? { initial: 'hidden', animate: 'show' } : { initial: 'hidden', whileInView: 'show', viewport: { once: true, margin: '0px 0px -8% 0px' } }
   return (
-    <span className={className} style={{ display: 'block' }}>
+    <motion.span className={className} style={{ display: 'block' }} {...common}>
       {lines.map((l, i) => (
         <span key={i} style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.08em', marginBottom: '-0.08em' }}>
-          <motion.span
-            className={lineClassName}
-            style={{ display: 'block' }}
-            variants={maskLine}
-            custom={i}
-            initial={reduced ? 'show' : 'hidden'}
-            animate={trigger === 'mount' ? 'show' : undefined}
-            whileInView={trigger === 'view' ? 'show' : undefined}
-            viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-          >
-            {l}
-          </motion.span>
+          <motion.span className={lineClassName} style={{ display: 'block' }} variants={maskLine} custom={i}>{l}</motion.span>
         </span>
       ))}
-    </span>
+    </motion.span>
   )
 }
 

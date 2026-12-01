@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { Canvas } from '@react-three/fiber'
+
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
+import { OverlayCanvas } from '@/engine/hotspot/HtmlOverlay'
 import { CameraRig, type Goal } from '@/engine/explorer/CameraRig'
-import { HotspotMarker, type Hotspot } from '@/engine/hotspot'
+import { HotspotMarker } from '@/engine/hotspot/HotspotMarker'
+import type { Hotspot } from '@/engine/hotspot'
 import type { RoomTier } from '@/data/rooms'
 
 const mat = (c: string, o: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o })
@@ -59,7 +61,7 @@ export default function RoomScene({ tier, hotspots, active, onSelect, reduced }:
     return { target: new THREE.Vector3(0, 0.9, 0), pos: new THREE.Vector3(tier.dims.w * 0.7 + 1.5, 3.8, tier.dims.d * 0.95 + 2.5) }
   }, [a, tier])
   return (
-    <Canvas dpr={[1, 1.6]} camera={{ fov: 38, position: goal.pos.toArray() }} gl={{ antialias: true, alpha: true }} aria-label={`Ruang ${tier.name} — model 3D interaktif`}>
+    <OverlayCanvas dpr={[1, 1.6]} camera={{ fov: 38, position: goal.pos.toArray() }} gl={{ antialias: true, alpha: true }} aria-label={`Ruang ${tier.name} — model 3D interaktif`}>
       <hemisphereLight args={['#ffffff', '#d9c9ad', 1.5]} />
       <directionalLight position={[6, 8, 5]} intensity={1.8} color="#fff1da" />
       <pointLight position={[0, 2.6, 0]} intensity={6} color="#fff6e6" distance={9} />
@@ -67,6 +69,6 @@ export default function RoomScene({ tier, hotspots, active, onSelect, reduced }:
       {hotspots.map((h, i) => <HotspotMarker key={h.id} hotspot={h} index={i} active={active === h.id} onSelect={onSelect} />)}
       <OrbitControls ref={controls as never} makeDefault enableDamping enablePan={false} minDistance={2.5} maxDistance={16} maxPolarAngle={Math.PI / 2.05} autoRotate={!reduced && !a} autoRotateSpeed={0.5} target={[0, 0.9, 0]} />
       <CameraRig goal={goal} nonce={`${tier.id}|${active}`} reduced={reduced} controls={controls} />
-    </Canvas>
+    </OverlayCanvas>
   )
 }

@@ -39,6 +39,7 @@ p { text-wrap: pretty; }
 .on-dark :focus-visible { outline-color: var(--color-sage); }
 
 .display-xl { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 7.2vw, 6.4rem); line-height: 0.98; letter-spacing: -0.045em; }
+.display-hero { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.3rem, 5.4vw, 5rem); line-height: 1; letter-spacing: -0.04em; }
 .display-lg { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.1rem, 4.8vw, 4.1rem); line-height: 1.02; letter-spacing: -0.035em; }
 .display-md { font-family: var(--font-display); font-weight: 650; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.1; letter-spacing: -0.025em; }
 .eyebrow { font-family: var(--font-display); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-teal); }
@@ -72,3 +73,10 @@ html[data-motion='reduced'] *, html[data-motion='reduced'] *::before, html[data-
     animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
   }
 }
+
+@keyframes sway { 0%,100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 7s ease-in-out infinite; }
+@keyframes drift { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+.drift { animation: drift 40s ease-in-out infinite alternate; }
+@keyframes glow-pulse { 0%,100% { opacity: .55; } 50% { opacity: .9; } }
+.glow-pulse { animation: glow-pulse 5s ease-in-out infinite; }

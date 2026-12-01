@@ -8,6 +8,8 @@ export const hospitalSpec: ModelSpec = {
   floorHeight: 3.2,
   coreWidth: 3,
   entranceRoomId: 'lobby',
+  // Opsional: model GLB dari Blender (lihat README). Kosongkan untuk memakai model prosedural.
+  glbUrl: import.meta.env.VITE_HOSPITAL_GLB || undefined,
   floors: [
     {
       id: 'f1', level: 1, name: 'Lantai 1', tagline: 'Penerimaan, IGD & penunjang',

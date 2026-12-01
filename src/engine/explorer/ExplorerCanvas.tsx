@@ -1,10 +1,13 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import * as THREE from 'three'
+import { OverlayCanvas } from '@/engine/hotspot/HtmlOverlay'
 import type { MotionValue } from 'framer-motion'
 import type { LaidOutModel, LaidOutRoom, Segment } from './types'
 import { ProceduralBuilding, Grounds } from './ProceduralBuilding'
+import { GlbBuilding } from './GlbBuilding'
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { routeTo } from './layout'
 import { CameraRig, type Goal } from './CameraRig'
 import { useState } from 'react'
@@ -79,7 +82,7 @@ export default function ExplorerCanvas(p: ExplorerCanvasProps) {
       const side = sel.cx < 0 ? 1 : -1
       return { target, pos: new THREE.Vector3(sel.cx + side * 5.5, y + 11 * fit, sel.cz + 12.5 * fit) }
     }
-    if (p.isolatedFloor) {
+    if (p.isolatedFloor && !embedded) {
       const f = model.floors.find((x) => x.id === p.isolatedFloor)!
       const y = (f.level - 1) * H * (1 + ex * 1.05)
       return { target: new THREE.Vector3(0, y + 0.5, 0), pos: new THREE.Vector3(15 * fit, y + 22 * fit, 26 * fit) }
@@ -90,9 +93,26 @@ export default function ExplorerCanvas(p: ExplorerCanvasProps) {
   }, [sel, p.isolatedFloor, exTarget, H, n, model.floors, fit])
   const nonce = `${p.selectedRoomId}|${p.isolatedFloor}|${p.resetNonce}|${Math.round(exTarget * 4)}`
 
+  const procedural = (
+        <ProceduralBuilding
+            model={model}
+            explodeRef={explodeRef}
+            isolatedFloor={p.isolatedFloor ?? null}
+            isolationMode={p.isolationMode ?? 'hide'}
+            transparentWalls={!!p.transparentWalls}
+            selectedRoomId={p.selectedRoomId ?? null}
+            hoveredRoomId={p.hoveredRoomId ?? null}
+            routeSegments={segments}
+            showRoute={p.showRoute ?? true}
+            showHotspots={!embedded && (!!p.isolatedFloor || exTarget > 0.3)}
+            interactive={!embedded}
+            onSelectRoom={(r) => p.onSelectRoom?.(r)}
+            onHoverRoom={(id) => p.onHoverRoom?.(id)}
+          />
+  )
   return (
     <div ref={wrap} className="h-full w-full">
-    <Canvas
+    <OverlayCanvas
       dpr={[1, dpr]}
       camera={{ fov: 34, position: goal.pos.toArray(), near: 0.5, far: 400 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
@@ -108,21 +128,13 @@ export default function ExplorerCanvas(p: ExplorerCanvasProps) {
       <Suspense fallback={null}>
         <group>
           <Grounds model={model} />
-          <ProceduralBuilding
-            model={model}
-            explodeRef={explodeRef}
-            isolatedFloor={p.isolatedFloor ?? null}
-            isolationMode={p.isolationMode ?? 'hide'}
-            transparentWalls={!!p.transparentWalls}
-            selectedRoomId={p.selectedRoomId ?? null}
-            hoveredRoomId={p.hoveredRoomId ?? null}
-            routeSegments={segments}
-            showRoute={p.showRoute ?? true}
-            showHotspots={!embedded && (!!p.isolatedFloor || exTarget > 0.3)}
-            interactive={!embedded}
-            onSelectRoom={(r) => p.onSelectRoom?.(r)}
-            onHoverRoom={(id) => p.onHoverRoom?.(id)}
-          />
+          {model.spec.glbUrl ? (
+            <ErrorBoundary fallback={procedural}>
+              <Suspense fallback={null}>
+                <GlbBuilding url={model.spec.glbUrl} model={model} explodeRef={explodeRef} isolatedFloor={p.isolatedFloor ?? null} selectedRoomId={p.selectedRoomId ?? null} onSelectRoom={(r) => p.onSelectRoom?.(r)} />
+              </Suspense>
+            </ErrorBoundary>
+          ) : procedural}
         </group>
       </Suspense>
       <OrbitControls
@@ -143,7 +155,7 @@ export default function ExplorerCanvas(p: ExplorerCanvasProps) {
       />
       <ZoomHandler cmd={p.zoomCmd} controls={controls} />
       <CameraRig goal={goal} nonce={nonce} reduced={reducedMotion} controls={controls} />
-    </Canvas>
+    </OverlayCanvas>
     </div>
   )
 }

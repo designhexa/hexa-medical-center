@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
+import { OverlayCanvas } from '@/engine/hotspot/HtmlOverlay'
 import { CameraRig, type Goal } from '@/engine/explorer/CameraRig'
-import { HotspotMarker, type Hotspot } from '@/engine/hotspot'
+import { HotspotMarker } from '@/engine/hotspot/HotspotMarker'
+import type { Hotspot } from '@/engine/hotspot'
+import { Scanner } from './MriScene'
 
 export type EquipmentKind = 'mri' | 'ct' | 'usg' | 'xray' | 'lab'
 const mat = (c: string, o: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, ...o })
@@ -30,6 +33,18 @@ function Gantry({ ct }: { ct?: boolean }) {
         <Bx p={[0, 0.75, 0]} s={[0.7, 0.1, 2.8]} m={M.white} />
         <Bx p={[0, 0.78, 0]} s={[0.5, 0.02, 2.5]} m={M.teal} />
         <Bx p={[0, 0.38, 1.0]} s={[0.5, 0.75, 0.5]} m={M.dark} />
+      </group>
+    </group>
+  )
+}
+function MriModel() {
+  const t = useRef<THREE.Group>(null)
+  useFrame(({ clock }) => { if (t.current) t.current.position.z = 1.5 + Math.sin(clock.elapsedTime * 0.6) * 0.9 })
+  return (
+    <group scale={0.75}>
+      <Scanner />
+      <group ref={t} position={[0, 0, 1.5]}>
+        <Bx p={[0, 0.95, 0]} s={[0.72, 0.1, 2.9]} m={M.white} /><Bx p={[0, 0.985, 0]} s={[0.5, 0.02, 2.5]} m={M.teal} /><Bx p={[0, 0.5, 0.9]} s={[0.5, 0.9, 0.5]} m={M.dark} />
       </group>
     </group>
   )
@@ -77,9 +92,9 @@ function Lab() {
 
 export const equipmentHotspots: Record<EquipmentKind, Hotspot[]> = {
   mri: [
-    { id: 'm1', label: 'Terowongan magnet', title: 'Terowongan magnet (bore)', description: 'Medan magnet kuat dan gelombang radio digunakan untuk membentuk citra jaringan lunak.', position: [0, 1.2, 1.3], tag: 'MRI' },
-    { id: 'm2', label: 'Meja pasien', title: 'Meja bergerak', description: 'Meja memposisikan bagian tubuh yang diperiksa pada pusat magnet.', position: [0, 0.95, 1.8], tag: 'MRI' },
-    { id: 'm3', label: 'Rumah alat', title: 'Rumah alat', description: 'Melindungi komponen magnet dan kumparan gradien.', position: [1.4, 2.0, 0], tag: 'MRI' },
+    { id: 'm1', label: 'Terowongan magnet', title: 'Terowongan magnet (bore)', description: 'Medan magnet kuat dan gelombang radio digunakan untuk membentuk citra jaringan lunak.', position: [0, 1.2, 0.85], tag: 'MRI' },
+    { id: 'm2', label: 'Meja pasien', title: 'Meja bergerak', description: 'Meja memposisikan bagian tubuh yang diperiksa pada pusat magnet.', position: [0, 0.85, 1.9], tag: 'MRI' },
+    { id: 'm3', label: 'Rumah alat', title: 'Rumah alat', description: 'Melindungi komponen magnet dan kumparan gradien.', position: [1.1, 2.1, 0], tag: 'MRI' },
   ],
   ct: [
     { id: 'c1', label: 'Gantry', title: 'Gantry berputar', description: 'Sumber sinar-X dan detektor berputar mengelilingi pasien untuk membentuk citra potongan.', position: [0, 2.0, 0.4], tag: 'CT Scan' },
@@ -114,15 +129,15 @@ export default function EquipmentViewer({ kind, reduced }: { kind: EquipmentKind
   }, [kind, focus])
   return (
     <div className="relative h-full w-full">
-      <Canvas dpr={[1, 1.6]} camera={{ fov: 34, position: cams[kind].pos }} gl={{ antialias: true, alpha: true }} style={{ touchAction: 'pan-y' }} aria-label={`Model 3D peralatan: ${kind}`}>
+      <OverlayCanvas dpr={[1, 1.6]} camera={{ fov: 34, position: cams[kind].pos }} gl={{ antialias: true, alpha: true }} style={{ touchAction: 'pan-y' }} aria-label={`Model 3D peralatan: ${kind}`}>
         <hemisphereLight args={['#ffffff', '#b8d5c5', 1.3]} />
         <directionalLight position={[5, 8, 6]} intensity={2} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}><circleGeometry args={[5, 48]} /><meshStandardMaterial color="#cfe3da" /></mesh>
-        <group key={kind}>{kind === 'mri' && <Gantry />}{kind === 'ct' && <Gantry ct />}{kind === 'usg' && <Usg />}{kind === 'xray' && <XRay />}{kind === 'lab' && <Lab />}</group>
+        <group key={kind}>{kind === 'mri' && <MriModel />}{kind === 'ct' && <Gantry ct />}{kind === 'usg' && <Usg />}{kind === 'xray' && <XRay />}{kind === 'lab' && <Lab />}</group>
         {equipmentHotspots[kind].map((h, i) => <HotspotMarker key={h.id} hotspot={h} index={i} active={active === h.id} onSelect={(x) => { setActive(x.id); setFocus(x) }} />)}
         <OrbitControls ref={controls as never} makeDefault enableDamping enablePan={false} enableZoom={false} minPolarAngle={0.5} maxPolarAngle={Math.PI / 2.1} autoRotate={!reduced && !focus} autoRotateSpeed={0.8} />
         <CameraRig goal={goal} nonce={`${kind}|${focus?.id}`} reduced={reduced} controls={controls} />
-      </Canvas>
+      </OverlayCanvas>
       {focus && (
         <div className="absolute bottom-3 left-3 right-3 rounded-2xl bg-white/95 p-4 shadow-lg backdrop-blur sm:right-auto sm:max-w-xs" role="status">
           <p className="eyebrow">{focus.tag}</p><p className="font-display font-bold text-teal-deep">{focus.title}</p><p className="mt-1 text-sm text-ink/70">{focus.description}</p>

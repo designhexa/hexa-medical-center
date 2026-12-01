@@ -40,13 +40,13 @@ export function Navbar() {
         <div className="container-x">
           <div className={cn('flex items-center justify-between gap-3 rounded-full px-4 py-2 transition-all duration-500 lg:px-5', scrolled ? 'glass shadow-[var(--shadow-float)]' : 'border border-transparent', overHero && 'on-dark')}>
             <Logo light={overHero} />
-            <nav aria-label="Navigasi utama" className="hidden items-center gap-0.5 xl:flex">
+            <nav aria-label="Navigasi utama" className="hidden items-center gap-0.5 min-[1380px]:flex">
               {navItems.map((n) => <NavLink key={n.to} to={n.to} end={n.to === '/'} className={linkCls}>{n.label}</NavLink>)}
             </nav>
             <div className="flex items-center gap-2">
               <a href={`tel:${EMERGENCY.number}`} aria-label={`Akses IGD, ${EMERGENCY.label}`} className="hidden items-center gap-2 whitespace-nowrap rounded-full bg-alert px-4 py-2 font-display text-sm font-bold text-white transition hover:bg-[#a42b23] md:inline-flex"><Siren size={16} aria-hidden /> IGD {EMERGENCY.number}</a>
               <LinkButton to="/appointment" size="sm" variant={overHero ? 'light' : 'primary'} className="hidden sm:inline-flex">Buat Janji Temu</LinkButton>
-              <button onClick={() => setOpen(true)} aria-label="Buka menu" aria-expanded={open} className={cn('grid h-10 w-10 place-items-center rounded-full xl:hidden', overHero ? 'text-white hover:bg-white/15' : 'text-teal-deep hover:bg-mint')}><Menu /></button>
+              <button onClick={() => setOpen(true)} aria-label="Buka menu" aria-expanded={open} className={cn('grid h-10 w-10 place-items-center rounded-full min-[1380px]:hidden', overHero ? 'text-white hover:bg-white/15' : 'text-teal-deep hover:bg-mint')}><Menu /></button>
             </div>
           </div>
         </div>
@@ -54,7 +54,7 @@ export function Navbar() {
 
       <AnimatePresence>
         {open && (
-          <motion.div role="dialog" aria-modal="true" aria-label="Menu navigasi" className="fixed inset-0 z-[60] overflow-y-auto bg-teal-deep on-dark xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.25 }}>
+          <motion.div role="dialog" aria-modal="true" aria-label="Menu navigasi" className="fixed inset-0 z-[60] overflow-y-auto bg-teal-deep on-dark min-[1380px]:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.25 }}>
             <div className="container-x flex items-center justify-between py-5"><Logo light /><button onClick={() => setOpen(false)} aria-label="Tutup menu" className="grid h-10 w-10 place-items-center rounded-full text-white hover:bg-white/10"><X /></button></div>
             <nav aria-label="Navigasi seluler" className="container-x flex flex-col py-4">
               {navItems.map((n, i) => (
