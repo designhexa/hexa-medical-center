@@ -46,7 +46,7 @@ function Inner() {
       <motion.div className="absolute inset-0" style={{ opacity: facadeOpacity, scale: facadeScale, transformOrigin: '50% 64%' }}><FacadeEntrance /></motion.div>
       <motion.div aria-hidden className="absolute inset-0 bg-gradient-to-b from-white/70 via-white/10 to-teal-deep/70" style={{ opacity: scrim }} />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ivory/90 via-ivory/55 to-transparent md:via-ivory/30" />
-      <div className="container-x relative flex h-full flex-col justify-between py-24 md:py-28">
+      <div className="container-x relative flex h-full min-h-[760px] flex-col justify-between gap-10 py-24 md:py-28">
         <div className="relative max-w-2xl">
           <motion.div style={{ opacity: aOpacity, y: aY }} className="absolute inset-x-0 top-0">
             <p className="eyebrow !text-teal">Scene 02 · Welcome Inside</p>

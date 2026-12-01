@@ -47,7 +47,7 @@ function Simulator({ config, compact }: { config: JourneyConfig; compact: boolea
   const visited = j.steps.slice(0, j.index + 1)
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[1.25fr_1fr]">
       {/* DENAH */}
       <div className="rounded-[var(--radius-card)] border border-teal/10 bg-white p-4 shadow-[var(--shadow-soft)] sm:p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -70,7 +70,7 @@ function Simulator({ config, compact }: { config: JourneyConfig; compact: boolea
       </div>
 
       {/* PANEL TAHAPAN */}
-      <div className="flex flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-4">
         <div className="rounded-[var(--radius-card)] border border-teal/10 bg-white p-6 shadow-[var(--shadow-soft)]">
           <p className="eyebrow">Tahap {j.index + 1} dari {j.steps.length} · {config.label}</p>
           <div role="progressbar" aria-valuemin={1} aria-valuemax={j.steps.length} aria-valuenow={j.index + 1} aria-label="Progres perjalanan" className="mb-5 mt-3 flex items-center gap-1">
