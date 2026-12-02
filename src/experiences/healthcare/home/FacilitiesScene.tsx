@@ -21,19 +21,19 @@ function Inner() {
   const floors = [...hospital.floors].reverse()
   const activeFloor = stage >= 0 ? hospital.floors[stage] : null
   return (
-    <div className="relative grid h-full min-h-[680px] bg-gradient-to-b from-[#dcebe4] via-[#eaf3ee] to-[#f8f8f2] lg:grid-cols-[minmax(380px,460px)_1fr]">
-      <div className="relative z-10 flex flex-col justify-end px-4 pb-20 pt-24 lg:justify-center lg:py-20 lg:pl-[max(clamp(1rem,4vw,3rem),calc((100vw-88rem)/2+3rem))] lg:pr-4">
-        <div className="rounded-[var(--radius-card)] glass-nav p-5 shadow-[var(--shadow-float)] sm:p-6 lg:p-8 [@media(max-height:800px)]:lg:p-6">
+    <div className="relative grid h-full min-h-[680px] bg-gradient-to-b from-[#dcebe4] via-[#eaf3ee] to-[#f8f8f2] lg:grid-cols-[minmax(340px,430px)_1fr]">
+      <div className="relative z-10 flex flex-col justify-end p-4 pb-20 pt-24 lg:justify-center lg:p-12 lg:pb-12 lg:pt-20">
+        <div className="rounded-[var(--radius-card)] glass p-6 shadow-[var(--shadow-float)] lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none lg:[border:0]">
           <p className="eyebrow">Explore Our Facilities</p>
-          <h2 className="display-md mt-3 text-teal-deep lg:text-[2.6rem]">Setiap lantai, satu cerita.</h2>
-          <p className="mt-3 hidden text-ink/70 sm:block [@media(max-height:760px)]:hidden">Gulir untuk memisahkan gedung menjadi empat lantai. Putar model dengan menyeret.</p>
-          <ol className="mt-5 hidden space-y-1.5 sm:block [@media(max-height:700px)]:hidden" aria-label="Daftar lantai">
+          <h2 className="display-lg mt-3 text-teal-deep [@media(max-height:800px)]:lg:text-4xl">Setiap lantai, satu cerita.</h2>
+          <p className="mt-3 hidden text-ink/70 sm:block [@media(max-height:740px)]:hidden">Gulir untuk memisahkan gedung menjadi empat lantai. Putar model dengan menyeret.</p>
+          <ol className="mt-5 hidden space-y-1.5 sm:block [@media(max-height:800px)]:mt-3 [@media(max-height:800px)]:space-y-1" aria-label="Daftar lantai">
             {floors.map((f) => { const on = activeFloor?.id === f.id; return (
               <li key={f.id} className={cn('flex items-center gap-3 rounded-2xl px-4 py-2.5 transition-all duration-500', on ? 'bg-teal-deep text-white shadow-[var(--shadow-float)]' : 'bg-white/60 text-teal-deep/80')}>
-                <span className="w-6 shrink-0 text-center font-display text-xl font-extrabold">{f.level}</span><span><span className="block font-display text-sm font-bold">{f.name}</span><span className={cn('text-xs', on ? 'text-white/75' : 'text-ink/55')}>{f.tagline}</span></span>
+                <span className="font-display text-xl font-extrabold">{f.level}</span><span><span className="block font-display text-sm font-bold">{f.name}</span><span className={cn('text-xs', on ? 'text-white/75' : 'text-ink/55')}>{f.tagline}</span></span>
               </li>) })}
           </ol>
-          <LinkButton to="/explore" size="lg" className="mt-6 w-full"><Layers size={18} /> Buka Hospital Explorer</LinkButton>
+          <LinkButton to="/explore" size="lg" className="mt-6 w-full justify-center sm:w-auto [@media(max-height:800px)]:mt-4"><Layers size={18} /> Buka Hospital Explorer</LinkButton>
         </div>
       </div>
       <div className="absolute inset-0 lg:static">
