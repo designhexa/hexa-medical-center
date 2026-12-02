@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { cn } from '@/utils/cn'
+const EXTS = ['webp', 'png', 'jpg', 'jpeg', 'svg'] as const
 /** Avatar dokter ilustratif (data demonstrasi) — bukan foto asli. */
 export function Portrait({ name, tone, className, id }: { name: string; tone: string; className?: string; id?: string }) {
-  const [failed, setFailed] = useState(false)
+  const [i, setI] = useState(0)
+  const srcs = id ? EXTS.map((e) => `/images/doctors/${id}.${e}`) : []
+  const failed = i >= srcs.length
   const initials = name.split(' ').map((w) => w[0]).slice(0, 2).join('')
   return (
     <div className={cn('relative overflow-hidden', className)} style={{ background: `linear-gradient(160deg, #e8f3ef, ${tone}22)` }} role="img" aria-label={`Ilustrasi profil ${name} (data demonstrasi)`}>
-      {id && !failed && <img src={`/images/doctors/${id}.svg`} alt="" loading="lazy" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover object-bottom" />}
+      {id && !failed && <img key={srcs[i]} src={srcs[i]} alt="" loading="lazy" decoding="async" onError={() => setI(i + 1)} className={cn('absolute inset-0 h-full w-full object-cover', srcs[i].endsWith('.svg') ? 'object-bottom' : 'object-top')} />}
       {(!id || failed) && <svg viewBox="0 0 200 250" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMax slice" aria-hidden>
         <path d="M-10 260 C10 190 60 175 100 175 C140 175 190 190 210 260Z" fill={tone} />
         <path d="M78 176 L100 215 L122 176 Z" fill="#fff" />
