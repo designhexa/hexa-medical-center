@@ -21,15 +21,15 @@ function Inner() {
   const floors = [...hospital.floors].reverse()
   const activeFloor = stage >= 0 ? hospital.floors[stage] : null
   return (
-    <div className="relative grid h-full min-h-[680px] bg-gradient-to-b from-[#dcebe4] via-[#eaf3ee] to-[#f8f8f2] lg:grid-cols-[minmax(400px,480px)_1fr]">
-      <div className="relative z-10 flex flex-col justify-end p-4 pb-20 pt-24 lg:justify-center lg:py-20 lg:pl-[max(clamp(1rem,4vw,3rem),calc((100vw-88rem)/2+3rem))] lg:pr-4">
-        <div className="rounded-[var(--radius-card)] glass p-6 shadow-[var(--shadow-float)] lg:bg-transparent lg:p-8 lg:shadow-none lg:backdrop-blur-none lg:[border:0]">
+    <div className="relative grid h-full min-h-[680px] bg-gradient-to-b from-[#dcebe4] via-[#eaf3ee] to-[#f8f8f2] lg:grid-cols-[clamp(520px,44vw,660px)_1fr]">
+      <div className="relative z-10 flex flex-col justify-end p-4 pb-20 pt-24 lg:justify-stretch lg:pb-[5px] lg:pt-24 lg:pl-[max(clamp(1rem,4vw,3rem),calc((100vw-88rem)/2+3rem))] lg:pr-4">
+        <div className="rounded-[var(--radius-card)] glass-nav p-6 shadow-[var(--shadow-float)] lg:flex lg:h-full lg:flex-col lg:justify-center lg:overflow-y-auto lg:p-10 lg:[@media(max-height:800px)]:p-7">
           <p className="eyebrow">Explore Our Facilities</p>
-          <h2 className="display-md mt-3 text-teal-deep lg:text-[2.6rem] lg:leading-[1.05]">Setiap lantai, satu cerita.</h2>
+          <h2 className="display-lg mt-3 text-teal-deep [@media(max-height:800px)]:lg:text-4xl">Setiap lantai, satu cerita.</h2>
           <p className="mt-3 hidden text-ink/70 sm:block [@media(max-height:740px)]:hidden">Gulir untuk memisahkan gedung menjadi empat lantai. Putar model dengan menyeret.</p>
           <ol className="mt-5 hidden space-y-1.5 sm:block [@media(max-height:800px)]:mt-3 [@media(max-height:800px)]:space-y-1" aria-label="Daftar lantai">
             {floors.map((f) => { const on = activeFloor?.id === f.id; return (
-              <li key={f.id} className={cn('flex items-center gap-3 rounded-2xl px-4 py-2.5 transition-all duration-500', on ? 'bg-teal-deep text-white shadow-[var(--shadow-float)]' : 'bg-white/60 text-teal-deep/80')}>
+              <li key={f.id} className={cn('flex items-center gap-3 rounded-2xl px-4 py-2.5 transition-all duration-500', on ? 'bg-teal-deep text-white shadow-[var(--shadow-float)]' : 'bg-mint/70 text-teal-deep/80')}>
                 <span className="font-display text-xl font-extrabold">{f.level}</span><span><span className="block font-display text-sm font-bold">{f.name}</span><span className={cn('text-xs', on ? 'text-white/75' : 'text-ink/55')}>{f.tagline}</span></span>
               </li>) })}
           </ol>
