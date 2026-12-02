@@ -19,7 +19,7 @@ export function HealingGallery() {
   return (
     <section id="galeri" aria-labelledby="gal-h" className="overflow-hidden bg-mint py-24 md:py-36">
       <div className="container-x flex flex-wrap items-end justify-between gap-6">
-        <div id="gal-h"><SectionHeading eyebrow="Scene 08 · A Space for Healing" title={['Ruang yang', 'mendukung pemulihan.']} lead="Geser galeri, atau gunakan tombol panah. Visual saat ini berupa placeholder ilustratif." /></div>
+        <div id="gal-h"><SectionHeading eyebrow="A Space for Healing" title={['Ruang yang', 'mendukung pemulihan.']} lead="Geser galeri, atau gunakan tombol panah. Visual saat ini berupa placeholder ilustratif." /></div>
         <div className="flex gap-2"><button onClick={() => go(-1)} aria-label="Slide sebelumnya" className="grid h-12 w-12 place-items-center rounded-full border border-teal-deep/20 text-teal-deep hover:bg-white"><ArrowLeft size={18} /></button><button onClick={() => go(1)} aria-label="Slide berikutnya" className="grid h-12 w-12 place-items-center rounded-full bg-teal-deep text-white hover:bg-teal"><ArrowRight size={18} /></button></div>
       </div>
       <ul ref={ref} tabIndex={0} aria-label="Galeri fasilitas" className="hide-scrollbar mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-[max(1rem,calc((100vw-88rem)/2+3rem))] pb-4 outline-offset-4 focus-visible:outline-teal">

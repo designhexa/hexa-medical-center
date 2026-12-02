@@ -46,7 +46,7 @@ export function FindCareScene() {
     <section id="layanan" aria-labelledby="care-h" className="bg-ivory py-24 md:py-36">
       <div className="container-x">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
-          <div id="care-h"><SectionHeading eyebrow="Scene 04 · Find Your Care" title={['Temukan perawatan', 'yang tepat untuk Anda.']} lead="Sembilan layanan unggulan. Pilih satu untuk melihat dokter, lokasi ruangan, dan informasi pendukung." /></div>
+          <div id="care-h"><SectionHeading eyebrow="Find Your Care" title={['Temukan perawatan', 'yang tepat untuk Anda.']} lead="Sembilan layanan unggulan. Pilih satu untuk melihat dokter, lokasi ruangan, dan informasi pendukung." /></div>
           <Reveal><Link to="/body-explorer" className="inline-flex items-center gap-2 rounded-full border border-teal-deep/20 px-5 py-3 font-display text-sm font-semibold text-teal-deep hover:bg-mint">Atau mulai dari bagian tubuh <ArrowUpRight size={16} aria-hidden /></Link></Reveal>
         </div>
         <div className="grid auto-rows-[minmax(220px,auto)] gap-4 sm:grid-cols-2 lg:grid-cols-12">

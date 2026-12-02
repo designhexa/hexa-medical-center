@@ -17,7 +17,7 @@ export function SpecialistsScene() {
   return (
     <section id="dokter" aria-labelledby="sp-h" className="bg-ivory py-24 md:py-36">
       <div className="container-x">
-        <div id="sp-h" className="flex flex-wrap items-end justify-between gap-6"><SectionHeading eyebrow="Scene 07 · Meet Our Specialists" title={['Kenali dokter', 'yang akan mendampingi.']} /><Badge tone="outline">Data dokter fiktif · demonstrasi</Badge></div>
+        <div id="sp-h" className="flex flex-wrap items-end justify-between gap-6"><SectionHeading eyebrow="Meet Our Specialists" title={['Kenali dokter', 'yang akan mendampingi.']} /><Badge tone="outline">Data dokter fiktif · demonstrasi</Badge></div>
         <div className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
           <AnimatePresence mode="wait">
             <motion.div key={d.id} initial={reduced ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? undefined : { opacity: 0, y: -16 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="grid gap-6 sm:grid-cols-[minmax(0,260px)_1fr]">

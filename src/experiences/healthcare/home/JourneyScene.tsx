@@ -33,7 +33,7 @@ export function JourneyScene() {
   return (
     <section id="perjalanan" aria-labelledby="jr-h" className="bg-mint py-24 md:py-36">
       <div className="container-x" ref={ref}>
-        <div id="jr-h"><SectionHeading eyebrow="Scene 05 · Your Healthcare Journey" title={['Dari pintu masuk', 'hingga selesai.']} lead="Ikuti rute kunjungan pasien baru. Tahap penunjang dan farmasi hanya berlaku bila diperlukan — selengkapnya di simulator." /></div>
+        <div id="jr-h"><SectionHeading eyebrow="Your Healthcare Journey" title={['Dari pintu masuk', 'hingga selesai.']} lead="Ikuti rute kunjungan pasien baru. Tahap penunjang dan farmasi hanya berlaku bila diperlukan — selengkapnya di simulator." /></div>
         <div className="mt-12 grid gap-6 lg:grid-cols-[380px_1fr]">
           <div>
             <ol className="space-y-1.5" aria-label="Tahapan perjalanan">

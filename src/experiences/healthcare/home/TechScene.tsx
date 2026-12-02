@@ -27,7 +27,7 @@ export function TechScene() {
     <section id="teknologi" aria-labelledby="tech-h" className="relative overflow-hidden bg-teal-deep py-24 text-white on-dark md:py-36">
       <div aria-hidden className="pointer-events-none absolute -left-32 top-10 h-[40rem] w-[40rem] rounded-full border border-sage/10" />
       <div className="container-x relative">
-        <div id="tech-h"><SectionHeading dark eyebrow="Scene 06 · Technology That Cares" title={['Teknologi yang', 'bekerja untuk Anda.']} lead="Putar peralatan dan ketuk penanda untuk melihat fungsi tiap bagiannya." /></div>
+        <div id="tech-h"><SectionHeading dark eyebrow="Technology That Cares" title={['Teknologi yang', 'bekerja untuk Anda.']} lead="Putar peralatan dan ketuk penanda untuk melihat fungsi tiap bagiannya." /></div>
         <div className="mt-12 grid gap-6 lg:grid-cols-[360px_1fr]">
           <div className="flex flex-col gap-2" role="tablist" aria-label="Peralatan medis">
             {items.map((it) => (

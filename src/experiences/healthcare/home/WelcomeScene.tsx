@@ -49,7 +49,7 @@ function Inner() {
       <div className="container-x relative flex h-full min-h-[760px] flex-col justify-between gap-10 py-24 md:py-28">
         <div className="relative max-w-2xl">
           <motion.div style={{ opacity: aOpacity, y: aY }} className="absolute inset-x-0 top-0">
-            <p className="eyebrow !text-teal">Scene 02 · Welcome Inside</p>
+            <p className="eyebrow !text-teal">Welcome Inside</p>
             <h2 className="display-lg mt-3 text-teal-deep">Melangkah masuk.</h2>
             <p className="mt-3 max-w-md text-ink/70">Scroll untuk mendekati pintu masuk utama.</p>
           </motion.div>
