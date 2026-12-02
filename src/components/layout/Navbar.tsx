@@ -38,7 +38,7 @@ export function Navbar() {
     <>
       <header className={cn('fixed inset-x-0 top-0 z-50 transition-all duration-500', scrolled ? 'py-2' : 'py-4')}>
         <div className="container-x">
-          <div className={cn('flex items-center justify-between gap-3 rounded-full px-4 py-2 transition-all duration-500 lg:px-5', scrolled ? 'glass shadow-[var(--shadow-float)]' : 'border border-transparent', overHero && 'on-dark')}>
+          <div className={cn('flex items-center justify-between gap-3 rounded-full px-4 py-2 transition-all duration-500 lg:px-5', scrolled ? 'glass-nav shadow-[0_12px_32px_-14px_rgba(16,63,67,0.35)]' : 'border border-transparent', overHero && 'on-dark')}>
             <Logo light={overHero} />
             <nav aria-label="Navigasi utama" className="hidden items-center gap-0.5 min-[1380px]:flex">
               {navItems.map((n) => <NavLink key={n.to} to={n.to} end={n.to === '/'} className={linkCls}>{n.label}</NavLink>)}
