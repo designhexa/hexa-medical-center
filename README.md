@@ -37,9 +37,9 @@ Tidak ada backend dan tidak ada aset eksternal. Semua data berasal dari `src/dat
 | Tentang, Kontak (+ info IGD demo) | `/about`, `/contact` | ✅ |
 
 **Belum selesai / catatan jujur**
-- Visual foto adalah **placeholder SVG** (lihat `docs/ASSET-MANIFEST.md` untuk nama berkas & prompt).
+- Aset adalah **dummy konsisten** di `public/images` (SVG, termasuk 13 avatar dokter) dan `public/models` (GLB kotak) — lihat `docs/ASSET-MANIFEST.md`. UI memakai komponen SVG yang sama, belum memuat berkas-berkas ini.
 - Pengalaman prosedur selain MRI baru berupa halaman *Coming soon*. Remotion (video edukasi) belum dipasang — memang opsional.
-- Jalur **GLB** (`GlbBuilding`) sudah ditulis tetapi **belum diuji dengan aset Blender nyata**.
+- Jalur **GLB** (`GlbBuilding`) sudah diuji dengan `hospital.glb` dummy (exploded view jalan); **belum diuji dengan aset Blender nyata**.
 - Pengujian saat ini: `tsc`, build, sapuan semua rute (tanpa error konsol, tanpa tautan mati), dan skrip uji fungsional Playwright manual. Belum ada suite test otomatis di repo.
 - Audit WCAG 2.2 AA formal & Lighthouse belum dijalankan; fondasinya (skip-link, fokus terlihat, ARIA, reduced motion, kontras palet) sudah ada.
 
