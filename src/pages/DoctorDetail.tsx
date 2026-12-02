@@ -17,7 +17,7 @@ export default function DoctorDetail() {
   return (
     <>
       <header className="bg-teal-deep pb-14 pt-32 text-white on-dark md:pt-40"><div className="container-x grid items-end gap-10 md:grid-cols-[320px_1fr]">
-        <Portrait name={d.name} tone={d.tone} className="aspect-[4/5] w-full max-w-xs rounded-[var(--radius-card)] border border-white/10" />
+        <Portrait id={d.id} name={d.name} tone={d.tone} className="aspect-[4/5] w-full max-w-xs rounded-[var(--radius-card)] border border-white/10" />
         <div><Badge tone="outline" className="!border-white/30 !text-white">Profil demonstrasi</Badge><p className="eyebrow mt-5">{d.specialty}</p><h1 className="display-lg mt-2">{d.name}, <span className="text-sage">{d.title}</span></h1><p className="mt-5 max-w-xl text-lg text-white/75">{d.bio}</p>
           <div className="mt-7 flex flex-wrap gap-3"><LinkButton to={`/appointment?doctor=${d.id}`} variant="light" size="lg">Buat Janji Temu</LinkButton><LinkButton to={`/services/${d.specialtyId}`} variant="glass" size="lg">Lihat layanan</LinkButton></div></div></div></header>
       <div className="container-x grid gap-8 py-14 md:grid-cols-2 md:py-20">

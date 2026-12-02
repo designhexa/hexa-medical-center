@@ -21,7 +21,7 @@ export function SpecialistsScene() {
         <div className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
           <AnimatePresence mode="wait">
             <motion.div key={d.id} initial={reduced ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? undefined : { opacity: 0, y: -16 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="grid gap-6 sm:grid-cols-[minmax(0,260px)_1fr]">
-              <Portrait name={d.name} tone={d.tone} className="aspect-[4/5] w-full rounded-[var(--radius-card)] shadow-[var(--shadow-soft)]" />
+              <Portrait id={d.id} name={d.name} tone={d.tone} className="aspect-[4/5] w-full rounded-[var(--radius-card)] shadow-[var(--shadow-soft)]" />
               <div className="flex flex-col">
                 <p className="eyebrow">{d.specialty}</p>
                 <h3 className="display-md mt-2 text-teal-deep">{d.name}</h3><p className="font-display font-semibold text-teal">{d.title}</p>

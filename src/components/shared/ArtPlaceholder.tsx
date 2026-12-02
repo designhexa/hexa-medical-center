@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { cn } from '@/utils/cn'
 
 export type ArtKind = 'exterior' | 'lobby' | 'room' | 'garden' | 'waiting' | 'lab' | 'scanner'
@@ -13,17 +13,21 @@ const sky: Record<ArtKind, [string, string]> = {
 export function ArtPlaceholder({ kind, file, className, label }: { kind: ArtKind; file?: string; className?: string; label?: string }) {
   const id = useId().replace(/:/g, '')
   const [a, b] = sky[kind]
+  const [failed, setFailed] = useState(false)
+  const src = file ? `/images/${file.replace(/\.(jpe?g|png|webp)$/i, '.svg')}` : undefined
+  const useImg = !!src && !failed
   return (
     <figure className={cn('relative m-0 overflow-hidden bg-mint', className)} aria-label={label}>
-      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="img" aria-label={label ?? `Ilustrasi ${kind}`}>
+      {useImg && <img src={src} alt={label ?? `Ilustrasi ${kind}`} loading="lazy" decoding="async" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" />}
+      {!useImg && <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="img" aria-label={label ?? `Ilustrasi ${kind}`}>
         <defs>
           <linearGradient id={`g${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient>
           <linearGradient id={`f${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b8d5c5" /><stop offset="1" stopColor="#8fb8a4" /></linearGradient>
         </defs>
         <rect width="400" height="300" fill={`url(#g${id})`} />
         <Scene kind={kind} id={id} />
-      </svg>
-      {file && <figcaption className="absolute bottom-2 left-2 rounded-full bg-white/80 px-2.5 py-0.5 font-mono text-[10px] text-teal-deep/70 backdrop-blur">placeholder · {file}</figcaption>}
+      </svg>}
+      {file && !useImg && <figcaption className="absolute bottom-2 left-2 rounded-full bg-white/80 px-2.5 py-0.5 font-mono text-[10px] text-teal-deep/70 backdrop-blur">placeholder · {file}</figcaption>}
     </figure>
   )
 }

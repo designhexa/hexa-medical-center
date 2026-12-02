@@ -73,7 +73,7 @@ export function AppointmentWizard() {
             {step === 1 && <>
               <h2 className="display-md mb-1 text-teal-deep">Pilih dokter</h2><p className="mb-6 text-ink/60">Dokter untuk layanan {service?.name}. Seluruh data fiktif.</p>
               <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Dokter">
-                {docList.map((d) => <button key={d.id} role="radio" aria-checked={doc === d.id} onClick={() => { setDoc(d.id); setDate(''); setTime('') }} className={cn('flex items-center gap-4 rounded-2xl border p-3 text-left transition', doc === d.id ? 'border-teal bg-mint' : 'border-teal/10 hover:bg-mint/50')}><Portrait name={d.name} tone={d.tone} className="h-16 w-16 shrink-0 rounded-xl" /><span><span className="block font-display font-bold text-teal-deep">{d.name}, {d.title}</span><span className="text-xs text-ink/60">{d.days.join(', ')} · {d.hours}</span></span></button>)}
+                {docList.map((d) => <button key={d.id} role="radio" aria-checked={doc === d.id} onClick={() => { setDoc(d.id); setDate(''); setTime('') }} className={cn('flex items-center gap-4 rounded-2xl border p-3 text-left transition', doc === d.id ? 'border-teal bg-mint' : 'border-teal/10 hover:bg-mint/50')}><Portrait id={d.id} name={d.name} tone={d.tone} className="h-16 w-16 shrink-0 rounded-xl" /><span><span className="block font-display font-bold text-teal-deep">{d.name}, {d.title}</span><span className="text-xs text-ink/60">{d.days.join(', ')} · {d.hours}</span></span></button>)}
               </div>
             </>}
             {step === 2 && <>

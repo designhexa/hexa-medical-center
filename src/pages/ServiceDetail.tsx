@@ -29,7 +29,7 @@ export default function ServiceDetail() {
           <Disclaimer className="mt-8">Informasi layanan bersifat umum dan demonstratif; bukan saran medis.</Disclaimer>
         </div>
         <aside><h2 className="display-md mb-5 text-teal-deep">Dokter terkait</h2>
-          {docs.length ? <ul className="space-y-3">{docs.map((d) => <li key={d.id}><Link to={`/doctors/${d.id}`} className="flex items-center gap-4 rounded-2xl border border-teal/10 bg-white p-3 transition hover:bg-mint/50"><Portrait name={d.name} tone={d.tone} className="h-16 w-16 shrink-0 rounded-xl" /><span><span className="block font-display font-bold text-teal-deep">{d.name}, {d.title}</span><span className="text-xs text-ink/60">{d.days.join(', ')} · {d.hours}</span></span></Link></li>)}</ul> : <p className="text-ink/60">Belum ada dokter demo untuk layanan ini.</p>}
+          {docs.length ? <ul className="space-y-3">{docs.map((d) => <li key={d.id}><Link to={`/doctors/${d.id}`} className="flex items-center gap-4 rounded-2xl border border-teal/10 bg-white p-3 transition hover:bg-mint/50"><Portrait id={d.id} name={d.name} tone={d.tone} className="h-16 w-16 shrink-0 rounded-xl" /><span><span className="block font-display font-bold text-teal-deep">{d.name}, {d.title}</span><span className="text-xs text-ink/60">{d.days.join(', ')} · {d.hours}</span></span></Link></li>)}</ul> : <p className="text-ink/60">Belum ada dokter demo untuk layanan ini.</p>}
         </aside>
       </div>
     </>

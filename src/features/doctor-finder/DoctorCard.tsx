@@ -10,7 +10,7 @@ export function DoctorCard({ d, today }: { d: Doctor; today?: string }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal/10 bg-white shadow-[var(--shadow-soft)] transition-transform duration-500 hover:-translate-y-1">
       <Link to={`/doctors/${d.id}`} aria-label={`Profil dr. ${d.name}`} className="relative block aspect-[5/4] overflow-hidden">
-        <Portrait name={d.name} tone={d.tone} className="h-full w-full transition-transform duration-700 group-hover:scale-105" />
+        <Portrait id={d.id} name={d.name} tone={d.tone} className="h-full w-full transition-transform duration-700 group-hover:scale-105" />
         <Badge tone="dark" className="absolute right-3 top-3">Data demo</Badge>
       </Link>
       <div className="flex flex-1 flex-col p-5">
