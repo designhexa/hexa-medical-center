@@ -24,3 +24,17 @@ Saat ini semua aset adalah **dummy yang konsisten** (palet & gaya yang sama deng
 ## Gambar layanan
 
 Letakkan 9 gambar di `public/images/layanan/<slug>.<webp|jpg|jpeg|png|avif>` (folder `public/image/layanan/` juga dibaca). Slug: `jantung`, `kesehatan-anak`, `kebidanan-kandungan`, `gigi-mulut`, `penyakit-dalam`, `orthopedi`, `mata`, `saraf`, `medical-checkup`. Dipakai di kartu bento beranda (dengan overlay warna agar teks terbaca) dan di banner halaman `/services/:slug`. Bila berkas tidak ada, tampilan lama (ikon + lingkaran) dipakai.
+
+## Galeri "A Space for Healing" (beranda)
+
+Letakkan PNG/WebP/JPG di `public/images/galeri/<slug>.<ext>` (rasio 4:5 portrait atau lebih lebar; objek utama di tengah). Selama berkas belum ada, placeholder ilustratif dipakai; begitu ada, placeholder otomatis tidak ditampilkan.
+
+| Slug | Prompt (gaya fotografi arsitektur realistis, konsisten dengan entrance/lobby-interior/hero) |
+|---|---|
+| `kamar-rawat-inap` | Interior kamar rawat inap VIP rumah sakit modern, tempat tidur pasien elektrik berseprai putih, sofa pendamping krem, jendela lebar menghadap taman tropis, panel kayu hangat, lampu plafon lembut, palet teal-sage-krem, fotorealistik, tanpa orang, 4:5 |
+| `healing-garden` | Healing garden taman atap rumah sakit modern, jalur batu alam, bangku kayu teduh, tanaman tropis (monstera, palem, heliconia), pergola kayu, cahaya sore keemasan, gedung kaca berfin kayu di latar, fotorealistik, 4:5 |
+| `ruang-tunggu` | Ruang tunggu rumah sakit luas, kursi lounge krem dan teal, area anak kecil, layar antrean digital, jendela besar ke taman, lantai marmer terang, panel kayu vertikal, fotorealistik, beberapa orang dari kejauhan, 4:5 |
+| `main-lobby` | Lobi utama rumah sakit: dinding marmer dengan logo HEXA Medical Center (salib teal dengan daun hijau), meja resepsionis oval putih bercahaya, plafon melingkar dengan lampu LED hangat, tanaman indoor. Gunakan `lobby-interior.png` yang sudah ada bila cocok. |
+| `medical-checkup-center` | Lounge Medical Check-up Center rumah sakit premium, sofa tamu, meja resepsionis kecil, koridor ke ruang pemeriksaan, signage teal "Medical Check-up", cahaya alami, bersih dan tenang, fotorealistik, 4:5 |
+
+Gaya bersama: arsitektur tropis modern, fin kayu emas, kaca, marmer terang, palet teal #087F83 / deep teal #103F43 / sage / krem, cahaya hangat alami, tanpa teks tambahan selain logo HEXA.
