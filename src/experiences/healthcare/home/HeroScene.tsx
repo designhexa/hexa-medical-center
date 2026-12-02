@@ -35,8 +35,11 @@ export function HeroScene() {
         {imgFailed ? (
           <HeroLayers layers={{ sky: wrap(sky), hills: wrap(hills), building: wrap(building), fore: wrap(fore) }} />
         ) : (
-          <motion.img src="/images/hero-render.jpg" alt="Render 3D gedung HEXA Medical Center bergaya arsitektur tropis saat senja" fetchPriority="high" decoding="async" onError={() => setImgFailed(true)}
-            className="absolute -inset-[2%] h-[104%] w-[104%] max-w-none object-cover object-[72%_55%] md:object-center" style={reduced ? undefined : photo} />
+          <picture>
+            <source srcSet="/images/hero-render.webp" type="image/webp" />
+            <motion.img src="/images/hero-render.png" alt="Render 3D gedung HEXA Medical Center bergaya arsitektur tropis" fetchPriority="high" decoding="async" onError={() => setImgFailed(true)}
+              className="absolute -inset-[2%] h-[104%] w-[104%] max-w-none object-cover object-[72%_55%] md:object-center" style={reduced ? undefined : photo} />
+          </picture>
         )}
       </div>
       {/* overlay keterbacaan: gradien kiri→kanan (teks) + vignette atas/bawah */}

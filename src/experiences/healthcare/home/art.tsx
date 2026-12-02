@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
 
@@ -118,7 +118,7 @@ export function HeroLayers({ layers }: { layers: { sky: (c: ReactNode) => ReactN
 }
 
 /** Close-up pintu masuk — target "kamera mendekat" pada Scene 02. */
-export function FacadeEntrance() {
+function FacadeEntranceSvg() {
   return (
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="img" aria-label="Ilustrasi pintu masuk utama rumah sakit">
       <defs>
@@ -155,7 +155,7 @@ export function FacadeEntrance() {
 }
 
 /** Interior lobi satu-titik-perspektif. */
-export function LobbyInterior() {
+function LobbyInteriorSvg() {
   return (
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="img" aria-label="Ilustrasi lobi utama rumah sakit dengan cahaya alami">
       <defs>
@@ -205,3 +205,17 @@ export function LobbyInterior() {
     </svg>
   )
 }
+
+/** Foto (WebP + PNG fallback); bila berkas gagal dimuat, jatuh ke ilustrasi SVG bawaan. */
+function Photo({ name, alt, fallback, position = '50% 50%' }: { name: string; alt: string; fallback: ReactNode; position?: string }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) return <>{fallback}</>
+  return (
+    <picture>
+      <source srcSet={`/images/${name}.webp`} type="image/webp" />
+      <img src={`/images/${name}.png`} alt={alt} decoding="async" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: position }} />
+    </picture>
+  )
+}
+export const FacadeEntrance = () => <Photo name="entrance" alt="Pintu masuk utama HEXA Medical Center dengan kanopi kayu dan papan penunjuk arah" fallback={<FacadeEntranceSvg />} />
+export const LobbyInterior = () => <Photo name="lobby-interior" alt="Lobi utama HEXA Medical Center dengan meja resepsionis dan cahaya alami" fallback={<LobbyInteriorSvg />} />

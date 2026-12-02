@@ -37,7 +37,7 @@ Tidak ada backend dan tidak ada aset eksternal. Semua data berasal dari `src/dat
 | Tentang, Kontak (+ info IGD demo) | `/about`, `/contact` | ✅ |
 
 **Belum selesai / catatan jujur**
-- Aset adalah **dummy konsisten** di `public/images` (SVG, termasuk 13 avatar dokter) dan `public/models` (GLB kotak) — lihat `docs/ASSET-MANIFEST.md`. Galeri, fasilitas, dan avatar dokter memuat berkas ini (dengan fallback SVG inline bila berkas hilang); hero beranda memakai render 3D `public/images/hero-render.jpg` (3200×1800, dirender dari model gedung prosedural dengan cahaya senja, bayangan, dan refleksi; fallback ke SVG berlapis).
+- Aset adalah **dummy konsisten** di `public/images` (SVG, termasuk 13 avatar dokter) dan `public/models` (GLB kotak) — lihat `docs/ASSET-MANIFEST.md`. Galeri, fasilitas, dan avatar dokter memuat berkas ini (dengan fallback SVG inline bila berkas hilang); hero beranda memakai render 3D `public/images/hero-render.png` (3200×1800, dirender dari model gedung prosedural dengan cahaya senja, bayangan, dan refleksi; fallback ke SVG berlapis).
 - Pengalaman prosedur selain MRI baru berupa halaman *Coming soon*. Remotion (video edukasi) belum dipasang — memang opsional.
 - Jalur **GLB** (`GlbBuilding`) sudah diuji dengan `hospital.glb` dummy (exploded view jalan); **belum diuji dengan aset Blender nyata**.
 - Pengujian saat ini: `tsc`, build, sapuan semua rute (tanpa error konsol, tanpa tautan mati), dan skrip uji fungsional Playwright manual. Belum ada suite test otomatis di repo.

@@ -31,7 +31,7 @@ function QuickCard({ i, p, item }: { i: number; p: MotionValue<number>; item: (t
 
 function Inner() {
   const p = useSceneProgress()
-  const facadeScale = useTransform(p, [0, 0.5], [1, 4.6])
+  const facadeScale = useTransform(p, [0, 0.5], [1, 2.5])
   const facadeOpacity = useTransform(p, [0.32, 0.55], [1, 0])
   const lobbyOpacity = useTransform(p, [0.38, 0.6], [0, 1])
   const lobbyScale = useTransform(p, [0.38, 0.8], [1.25, 1])
@@ -39,13 +39,13 @@ function Inner() {
   const aY = useTransform(p, [0.26, 0.38], [0, -30])
   const bOpacity = useTransform(p, [0.5, 0.62], [0, 1])
   const bY = useTransform(p, [0.5, 0.62], [30, 0])
-  const scrim = useTransform(p, [0.4, 0.7], [0, 1])
+  const scrim = useTransform(p, [0.4, 0.8], [0, 0.4])
   return (
     <div className="relative h-full min-h-[640px] w-full bg-ivory">
       <motion.div className="absolute inset-0" style={{ opacity: lobbyOpacity, scale: lobbyScale }}><LobbyInterior /></motion.div>
-      <motion.div className="absolute inset-0" style={{ opacity: facadeOpacity, scale: facadeScale, transformOrigin: '50% 64%' }}><FacadeEntrance /></motion.div>
+      <motion.div className="absolute inset-0" style={{ opacity: facadeOpacity, scale: facadeScale, transformOrigin: '50% 66%' }}><FacadeEntrance /></motion.div>
       <motion.div aria-hidden className="absolute inset-0 bg-gradient-to-b from-white/70 via-white/10 to-teal-deep/70" style={{ opacity: scrim }} />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ivory/90 via-ivory/55 to-transparent md:via-ivory/30" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ivory/92 via-ivory/60 to-ivory/5 md:via-ivory/45" />
       <div className="container-x relative flex h-full min-h-[760px] flex-col justify-between gap-10 py-24 md:py-28">
         <div className="relative max-w-2xl">
           <motion.div style={{ opacity: aOpacity, y: aY }} className="absolute inset-x-0 top-0">
