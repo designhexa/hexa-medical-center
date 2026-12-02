@@ -8,7 +8,7 @@ Saat ini semua aset adalah **dummy yang konsisten** (palet & gaya yang sama deng
 
 | Berkas | Dipakai di | Rasio | Prompt / deskripsi untuk aset asli |
 |---|---|---|---|
-| `images/hero-exterior.svg` | Hero Beranda | 16:9, min 2400px | Foto arsitektur eksterior rumah sakit modern bergaya tropis, fasad kayu dan kaca, overhang lebar, taman hijau, cahaya pagi hangat, suasana tenang, tanpa orang yang dapat dikenali. |
+| `images/hero-render.jpg` | Hero Beranda | 16:9, min 2400px | Foto arsitektur eksterior rumah sakit modern bergaya tropis, fasad kayu dan kaca, overhang lebar, taman hijau, cahaya pagi hangat, suasana tenang, tanpa orang yang dapat dikenali. |
 | `images/lobby.svg` | Scene Welcome Inside | 16:9, min 2400px | Lobi rumah sakit modern, atrium tinggi dengan cahaya alami, meja informasi kayu, tanaman indoor, lantai terrazzo, palet teal dan krem. |
 | `images/room-standard.svg` | Galeri & Room Showcase | 4:3 | Kamar rawat inap standard modern, bersih, tempat tidur pasien, jendela besar, warna netral teal-sage. |
 | `images/room-vip.svg` | Galeri & Room Showcase | 4:3 | Kamar VIP rumah sakit seperti kamar hotel, sofa pendamping, pantry kecil, pemandangan taman. |

@@ -322,7 +322,7 @@ function RouteLayer({ pts, offset, len, total }: { pts: THREE.Vector3[]; offset:
 }
 
 /** Dekorasi tanah: taman, pohon, jalur masuk. */
-export function Grounds({ model }: { model: LaidOutModel }) {
+export function Grounds({ model, discs = true }: { model: LaidOutModel; discs?: boolean }) {
   const { w, d } = model.spec.footprint
   const m = useMemo(() => ({ wood: mk('#8a6f55'), leaf: mk('#4a7d6c'), green: mk('#7fb08a'), lawn: mk('#cfe3d3'), lawn2: mk('#b8d5c5') }), [])
   const trees = useMemo(() => {
@@ -338,8 +338,8 @@ export function Grounds({ model }: { model: LaidOutModel }) {
   }, [w, d])
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.34, 0]}><circleGeometry args={[Math.max(w, d) * 1.25, 64]} /><meshStandardMaterial color="#d9e8dd" roughness={1} /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.33, 0]}><circleGeometry args={[Math.max(w, d) * 0.78, 64]} /><meshStandardMaterial color="#e6efe6" roughness={1} /></mesh>
+      {discs && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.34, 0]}><circleGeometry args={[Math.max(w, d) * 1.25, 64]} /><meshStandardMaterial color="#d9e8dd" roughness={1} /></mesh>}
+      {discs && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.33, 0]}><circleGeometry args={[Math.max(w, d) * 0.78, 64]} /><meshStandardMaterial color="#e6efe6" roughness={1} /></mesh>}
       {trees.map((t, i) => t.pine ? <Pine key={i} p={[t.p[0], -0.33, t.p[2]]} s={t.s} m={m.leaf} /> : <Tree key={i} p={[t.p[0], -0.33, t.p[2]]} s={t.s} m={m} />)}
     </group>
   )
