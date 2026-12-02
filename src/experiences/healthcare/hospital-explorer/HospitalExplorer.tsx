@@ -115,6 +115,17 @@ export function HospitalExplorer() {
           <button onClick={() => setFull(!full)} aria-label={full ? 'Keluar layar penuh' : 'Layar penuh'} className={cn(tb, 'hidden text-teal-deep hover:bg-mint lg:grid')}>{full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
         </div>
 
+        {/* daftar ruangan (mobile): chip untuk lantai terpilih */}
+        <div className="absolute left-3 right-16 top-3 z-10 lg:hidden" role="group" aria-label="Pilih ruangan">
+          <div className="hide-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+            {(s.isolatedFloor ? hospital.floors.filter((f) => f.id === s.isolatedFloor) : hospital.floors).flatMap((f) => f.rooms).map((r) => (
+              <button key={r.id} onClick={() => select(r.id)} aria-pressed={s.selectedRoomId === r.id} className={cn('inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold shadow-sm', s.selectedRoomId === r.id ? 'bg-teal-deep text-white' : 'glass text-teal-deep')}>
+                <span className="h-2 w-2 rounded-full" style={{ background: categoryMeta[r.category].color }} aria-hidden />{r.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* floating floor selector (utama di mobile) */}
         <div className="absolute bottom-3 left-3 z-10 flex gap-1.5 rounded-full glass p-1.5 shadow-[var(--shadow-float)] lg:hidden" role="group" aria-label="Pilih lantai">
           <button onClick={() => { s.isolateFloor(null); clear() }} aria-pressed={!s.isolatedFloor} className={cn('h-10 rounded-full px-3 text-xs font-bold', !s.isolatedFloor ? 'bg-teal-deep text-white' : 'text-teal-deep')}>Semua</button>
