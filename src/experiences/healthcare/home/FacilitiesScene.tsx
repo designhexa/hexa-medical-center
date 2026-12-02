@@ -25,7 +25,7 @@ function Inner() {
       <div className="relative z-10 flex flex-col justify-end p-4 pb-20 pt-24 lg:justify-center lg:py-20 lg:pl-[max(clamp(1rem,4vw,3rem),calc((100vw-88rem)/2+3rem))] lg:pr-4">
         <div className="rounded-[var(--radius-card)] glass p-6 shadow-[var(--shadow-float)] lg:bg-transparent lg:p-8 lg:shadow-none lg:backdrop-blur-none lg:[border:0]">
           <p className="eyebrow">Explore Our Facilities</p>
-          <h2 className="display-lg mt-3 text-teal-deep [@media(max-height:800px)]:lg:text-4xl">Setiap lantai, satu cerita.</h2>
+          <h2 className="display-md mt-3 text-teal-deep lg:text-[2.6rem] lg:leading-[1.05]">Setiap lantai, satu cerita.</h2>
           <p className="mt-3 hidden text-ink/70 sm:block [@media(max-height:740px)]:hidden">Gulir untuk memisahkan gedung menjadi empat lantai. Putar model dengan menyeret.</p>
           <ol className="mt-5 hidden space-y-1.5 sm:block [@media(max-height:800px)]:mt-3 [@media(max-height:800px)]:space-y-1" aria-label="Daftar lantai">
             {floors.map((f) => { const on = activeFloor?.id === f.id; return (
