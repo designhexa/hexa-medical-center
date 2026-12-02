@@ -20,3 +20,7 @@ Saat ini semua aset adalah **dummy yang konsisten** (palet & gaya yang sama deng
 | `models/mri-scanner.glb` | Medical Procedure (opsional) | — | Model alat MRI dengan node "gantry", "table". |
 
 > Foto dokter asli hanya boleh memakai model berizin. Data dokter di situs ini fiktif.
+
+## Gambar layanan
+
+Letakkan 9 gambar di `public/images/layanan/<slug>.<webp|jpg|jpeg|png|avif>` (folder `public/image/layanan/` juga dibaca). Slug: `jantung`, `kesehatan-anak`, `kebidanan-kandungan`, `gigi-mulut`, `penyakit-dalam`, `orthopedi`, `mata`, `saraf`, `medical-checkup`. Dipakai di kartu bento beranda (dengan overlay warna agar teks terbaca) dan di banner halaman `/services/:slug`. Bila berkas tidak ada, tampilan lama (ikon + lingkaran) dipakai.
