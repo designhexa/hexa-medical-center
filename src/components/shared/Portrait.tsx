@@ -17,7 +17,7 @@ export function Portrait({ name, tone, className, id }: { name: string; tone: st
         <ellipse cx="100" cy="112" rx="34" ry="40" fill="#efd3ba" />
         <path d="M64 108 C60 66 140 62 136 108 C128 88 76 86 64 108Z" fill="#2a2d2e" opacity=".85" />
       </svg>}
-      <span className="absolute left-3 top-3 rounded-full bg-white/80 px-2 py-0.5 font-display text-[10px] font-bold tracking-wider text-teal-deep">{initials}</span>
+      {(!id || failed || srcs[i].endsWith('.svg')) && <span className="absolute left-3 top-3 rounded-full bg-white/80 px-2 py-0.5 font-display text-[10px] font-bold tracking-wider text-teal-deep">{initials}</span>}
     </div>
   )
 }
