@@ -27,7 +27,17 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
   const reduced = useReducedMotion()
   const pathRef = useRef<SVGPathElement>(null)
   const markerRef = useRef<SVGGElement>(null)
-  const dStr = useMemo(() => (segment ? 'M' + segment.points.map((p) => `${p[0]} ${p[1]}`).join(' L') : ''), [segment])
+  // Rute berhenti di garis luar (pintu) ruangan tujuan, tidak sampai ke pusat ruangan agar label tidak tertutup.
+  const pts = useMemo(() => {
+    if (!segment) return []
+    let p = segment.points
+    if (p.length <= 2) return p
+    const inRoom = (pt: [number, number]) => floor.rooms.some((r) => Math.abs(pt[0] - r.cx) < r.w / 2 - 0.05 && Math.abs(pt[1] - r.cz) < r.d / 2 - 0.05)
+    if (p.length > 2 && inRoom(p[p.length - 1])) p = p.slice(0, -1)
+    if (p.length > 2 && inRoom(p[0])) p = p.slice(1)
+    return p
+  }, [segment, floor])
+  const dStr = useMemo(() => (pts.length ? 'M' + pts.map((p) => `${p[0]} ${p[1]}`).join(' L') : ''), [pts])
 
   useEffect(() => {
     const path = pathRef.current, marker = markerRef.current
@@ -66,12 +76,12 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
       {level === 1 && (() => { const l = model.roomById(model.spec.entranceRoomId)!; return (
         <g><rect x={l.doorX - 1.4} y={d / 2 - 0.1} width="2.8" height=".3" fill="#087f83" /><text x={l.doorX} y={d / 2 + 1.6} textAnchor="middle" fontSize=".7" fontWeight="800" fill="#087f83">▲ PINTU MASUK</text></g>
       ) })()}
-      {segment && (
+      {segment && pts.length > 0 && (
         <g>
-          <path d={dStr} fill="none" stroke="#fff" strokeWidth=".62" strokeLinecap="round" strokeLinejoin="round" opacity=".9" />
-          <path ref={pathRef} d={dStr} fill="none" stroke="#087f83" strokeWidth=".38" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx={segment.points[segment.points.length - 1][0]} cy={segment.points[segment.points.length - 1][1]} r=".55" fill="#e06a5f" stroke="#fff" strokeWidth=".15" />
-          <g ref={markerRef}><circle r=".95" fill="#087f83" opacity=".25" /><circle r=".5" fill="#fff" stroke="#087f83" strokeWidth=".2" /></g>
+          <path d={dStr} fill="none" stroke="#fff" strokeWidth=".3" strokeLinecap="round" strokeLinejoin="round" opacity=".9" />
+          <path ref={pathRef} d={dStr} fill="none" stroke="#087f83" strokeWidth=".16" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r=".38" fill="#e06a5f" stroke="#fff" strokeWidth=".1" />
+          <g ref={markerRef}><circle r=".7" fill="#087f83" opacity=".22" /><circle r=".36" fill="#fff" stroke="#087f83" strokeWidth=".14" /></g>
         </g>
       )}
     </svg>
