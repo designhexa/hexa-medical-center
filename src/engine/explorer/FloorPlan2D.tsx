@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useId, useMemo, useRef } from 'react'
 import { animate } from 'framer-motion'
 import type { LaidOutModel, Segment } from './types'
 import { categoryMeta } from '@/data/hospital'
@@ -27,21 +27,52 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
   const reduced = useReducedMotion()
   const pathRef = useRef<SVGPathElement>(null)
   const markerRef = useRef<SVGGElement>(null)
-  // Rute berhenti di garis luar (pintu) ruangan tujuan, tidak sampai ke pusat ruangan agar label tidak tertutup.
-  const pts = useMemo(() => {
-    if (!segment) return []
-    let p = segment.points
-    if (p.length <= 2) return p
-    const inRoom = (pt: [number, number]) => floor.rooms.some((r) => Math.abs(pt[0] - r.cx) < r.w / 2 - 0.05 && Math.abs(pt[1] - r.cz) < r.d / 2 - 0.05)
-    if (p.length > 2 && inRoom(p[p.length - 1])) p = p.slice(0, -1)
-    if (p.length > 2 && inRoom(p[0])) p = p.slice(1)
-    return p
-  }, [segment, floor])
-  const dStr = useMemo(() => (pts.length ? 'M' + pts.map((p) => `${p[0]} ${p[1]}`).join(' L') : ''), [pts])
+  const maskId = useId().replace(/:/g, '')
+  /**
+   * Rute dipotong di garis luar ruangan & inti lift: bagian yang berada di DALAM kotak (asal, tujuan, lobi yang dilalui,
+   * lift) tidak digambar, sehingga garis hanya menyentuh outline dan tidak membelah teks label.
+   */
+  const subpaths = useMemo(() => {
+    if (!segment) return [] as [number, number][][]
+    const eps = 0.04
+    const rects: [number, number, number, number][] = floor.rooms.map((r) => [r.cx - r.w / 2 + eps, r.cx + r.w / 2 - eps, r.cz - r.d / 2 + eps, r.cz + r.d / 2 - eps])
+    rects.push([model.coreX - model.spec.coreWidth / 2 + eps, model.coreX + model.spec.coreWidth / 2 - eps, -d / 2, d / 2])
+    const out: [number, number][][] = []
+    const P = segment.points
+    for (let i = 1; i < P.length; i++) {
+      const [ax, ay] = P[i - 1], [bx, by] = P[i]
+      const dx = bx - ax, dy = by - ay
+      const cuts: [number, number][] = []
+      for (const [x0, x1, y0, y1] of rects) {
+        let t0 = 0, t1 = 1, ok = true
+        for (const [a, dd, lo, hi] of [[ax, dx, x0, x1], [ay, dy, y0, y1]] as const) {
+          if (Math.abs(dd) < 1e-9) { if (a <= lo || a >= hi) ok = false } else { const u = (lo - a) / dd, v = (hi - a) / dd; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)) }
+        }
+        if (ok && t1 > t0) cuts.push([t0, t1])
+      }
+      cuts.sort((m, n) => m[0] - n[0])
+      let cur = 0
+      const pieces: [number, number][] = []
+      for (const [c0, c1] of cuts) { if (c0 > cur) pieces.push([cur, c0]); cur = Math.max(cur, c1) }
+      if (cur < 1) pieces.push([cur, 1])
+      for (const [t0, t1] of pieces) {
+        if (t1 - t0 < 1e-4) continue
+        const s0: [number, number] = [ax + dx * t0, ay + dy * t0], s1: [number, number] = [ax + dx * t1, ay + dy * t1]
+        const last = out[out.length - 1]
+        const tail = last?.[last.length - 1]
+        if (tail && Math.hypot(tail[0] - s0[0], tail[1] - s0[1]) < 1e-3) last.push(s1)
+        else out.push([s0, s1])
+      }
+    }
+    return out
+  }, [segment, floor, model, d])
+  const dStr = useMemo(() => subpaths.map((sp) => 'M' + sp.map((p) => `${p[0]} ${p[1]}`).join(' L')).join(' '), [subpaths])
+  const endPt = subpaths.length ? subpaths[subpaths.length - 1][subpaths[subpaths.length - 1].length - 1] : null
 
   useEffect(() => {
     const path = pathRef.current, marker = markerRef.current
-    if (!path || !marker || !segment) return
+    if (!marker || !segment) return
+    if (!path || !dStr) { const p0 = segment.points[0]; marker.setAttribute('transform', `translate(${p0[0]} ${p0[1]})`); return }
     const len = path.getTotalLength()
     path.style.strokeDasharray = `${len}`
     const place = (t: number) => { const pt = path.getPointAtLength(len * t); marker.setAttribute('transform', `translate(${pt.x} ${pt.y})`) }
@@ -56,8 +87,8 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
       <rect x={-w / 2} y={-cw / 2} width={w - model.spec.coreWidth} height={cw} fill="#e8f3ef" />
       <g>
         <rect x={model.coreX - model.spec.coreWidth / 2} y={-d / 2} width={model.spec.coreWidth} height={d} fill="#dfeae5" />
-        <text x={model.coreX} y={-0.3} textAnchor="middle" fontSize=".7" fontWeight="700" fill="#103f43" opacity=".7">LIFT &amp;</text>
-        <text x={model.coreX} y={0.5} textAnchor="middle" fontSize=".7" fontWeight="700" fill="#103f43" opacity=".7">TANGGA</text>
+        <text x={model.coreX} y={-0.2} textAnchor="middle" fontSize=".52" fontWeight="700" fill="#103f43" opacity=".7">LIFT &amp;</text>
+        <text x={model.coreX} y={0.45} textAnchor="middle" fontSize=".52" fontWeight="700" fill="#103f43" opacity=".7">TANGGA</text>
       </g>
       {floor.rooms.map((r) => {
         const sel = selectedRoomId === r.id, hov = hoveredRoomId === r.id, hl = highlightIds?.includes(r.id)
@@ -74,13 +105,22 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
         )
       })}
       {level === 1 && (() => { const l = model.roomById(model.spec.entranceRoomId)!; return (
-        <g><rect x={l.doorX - 1.4} y={d / 2 - 0.1} width="2.8" height=".3" fill="#087f83" /><text x={l.doorX} y={d / 2 + 1.6} textAnchor="middle" fontSize=".7" fontWeight="800" fill="#087f83">▲ PINTU MASUK</text></g>
+        <g><rect x={l.doorX - 1.4} y={d / 2 - 0.1} width="2.8" height=".3" fill="#087f83" /><text x={l.doorX + 1.2} y={d / 2 + 1.7} textAnchor="start" fontSize=".7" fontWeight="800" fill="#087f83">◀ PINTU MASUK</text></g>
       ) })()}
-      {segment && pts.length > 0 && (
+      {segment && (
         <g>
-          <path d={dStr} fill="none" stroke="#fff" strokeWidth=".3" strokeLinecap="round" strokeLinejoin="round" opacity=".9" />
-          <path ref={pathRef} d={dStr} fill="none" stroke="#087f83" strokeWidth=".16" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r=".38" fill="#e06a5f" stroke="#fff" strokeWidth=".1" />
+          {dStr && (
+            <>
+              <mask id={`rm${maskId}`} maskUnits="userSpaceOnUse" x={-w / 2 - pad} y={-d / 2 - pad} width={w + pad * 2} height={d + pad * 2}>
+                <path ref={pathRef} d={dStr} fill="none" stroke="#fff" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+              </mask>
+              <g mask={`url(#rm${maskId})`}>
+                <path d={dStr} fill="none" stroke="#fff" strokeWidth=".26" strokeDasharray=".5 .42" strokeLinecap="round" strokeLinejoin="round" opacity=".9" />
+                <path d={dStr} fill="none" stroke="#087f83" strokeWidth=".15" strokeDasharray=".5 .42" strokeLinecap="round" strokeLinejoin="round" />
+              </g>
+            </>
+          )}
+          {endPt && <circle cx={endPt[0]} cy={endPt[1]} r=".38" fill="#e06a5f" stroke="#fff" strokeWidth=".1" />}
           <g ref={markerRef}><circle r=".7" fill="#087f83" opacity=".22" /><circle r=".36" fill="#fff" stroke="#087f83" strokeWidth=".14" /></g>
         </g>
       )}
