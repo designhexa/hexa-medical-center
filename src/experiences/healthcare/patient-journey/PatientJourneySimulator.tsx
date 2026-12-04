@@ -38,7 +38,8 @@ function Simulator({ config, compact }: { config: JourneyConfig; compact: boolea
   }, [prev, j.step.locationId, room])
   const dest = segs[segs.length - 1]
   useEffect(() => { setViewLevel(dest?.level ?? room.level) }, [j.step.id, dest?.level, room.level])
-  const seg = segs.find((s) => s.level === viewLevel) ?? dest
+  // hanya rute di lantai yang sedang dilihat; lantai lain tidak meminjam rute (mis. dari pintu masuk Lt 1)
+  const seg = segs.find((s) => s.level === viewLevel)
   const levels = [...new Set(segs.map((s) => s.level))]
   const crossFloor = segs.length > 1
   const floorName = hospital.floors.find((f) => f.level === viewLevel)?.name
