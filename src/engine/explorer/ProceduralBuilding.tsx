@@ -19,12 +19,13 @@ function mk(color: string, o: { opacity?: number; roughness?: number; metalness?
   m.userData = { base: o.opacity ?? 1, tag: o.tag }
   return m
 }
-function makeMats(): Mats & { wall: THREE.Material; slab: THREE.Material; glass: THREE.Material; fin: THREE.Material; core: THREE.Material; corridor: THREE.Material } {
+function makeMats(): Mats & { curtain: THREE.Material; wall: THREE.Material; slab: THREE.Material; glass: THREE.Material; fin: THREE.Material; core: THREE.Material; corridor: THREE.Material } {
   return {
     white: mk('#f6f6f1'), wood: mk('#b98f63', { roughness: 0.6 }), teal: mk('#087f83'), dark: mk('#172b30', { roughness: 0.4 }), sage: mk('#b8d5c5'),
     green: mk('#7fb08a'), leaf: mk('#4a7d6c'), steel: mk('#c9d3d3', { metalness: 0.4, roughness: 0.4 }), water: mk('#7ec3cf', { opacity: 0.85 }), warm: mk('#e9d6b4'), alert: mk('#e06a5f'),
     wall: mk('#fbfbf7', { tag: 'wall' }), slab: mk('#f2f2ec'), glass: mk('#6fb3b5', { opacity: 0.3, roughness: 0.1, metalness: 0.2, tag: 'facade' }),
     fin: mk('#b98f63', { tag: 'facade', roughness: 0.55 }), core: mk('#dfeae5', { tag: 'wall' }), corridor: mk('#e9efe9'),
+    curtain: mk('#d9c7a4', { roughness: 0.95 }),
   }
 }
 
@@ -252,6 +253,23 @@ function DoorWall({ w, z, centers, doorW, Hw, t, m }: { w: number; z: number; ce
   </>
 }
 
+/** Jendela (aksen kaca) dengan gordyn dua sisi dan relnya, di sisi dalam dinding fasad. */
+function WindowCurtain({ x, winW, z, inward, Hw, t, mats }: { x: number; winW: number; z: number; inward: number; Hw: number; t: number; mats: ReturnType<typeof makeMats> }) {
+  const pw = Math.min(0.7, Math.max(0.35, winW * 0.24)) // lebar satu panel gordyn
+  const cz = z + inward * (t / 2 + 0.07)
+  const h = Hw - 0.55
+  return <>
+    <B p={[x, Hw * 0.55, z]} s={[winW, 0.9, 0.04]} m={mats.glass} />
+    <B p={[x, Hw - 0.22, cz]} s={[winW + pw * 2, 0.04, 0.04]} m={mats.steel} />
+    {[-1, 1].map((sd) => (
+      <group key={sd} position={[x + sd * (winW / 2 + pw / 2 - 0.12), 0, cz]}>
+        {/* lipatan gordyn: tiga bilah berselang maju-mundur */}
+        {[-1, 0, 1].map((k) => <B key={k} p={[k * (pw / 3), 0.32 + h / 2, (k === 0 ? 1 : -1) * inward * 0.025]} s={[pw / 3 + 0.02, h, 0.035]} m={mats.curtain} />)}
+      </group>
+    ))}
+  </>
+}
+
 interface RoomProps {
   room: LaidOutRoom; mats: ReturnType<typeof makeMats>; Hw: number; t: number; corridor: number
   selected: boolean; hovered: boolean; dimmed: boolean; interactive: boolean; showHotspot: boolean
@@ -305,7 +323,7 @@ function Room({ room, mats, Hw, t, selected, hovered, dimmed, interactive, canHi
             {Array.from({ length: units - 1 }).map((_, k) => <B key={`pt${k}`} p={[-w / 2 + (k + 1) * U.uw, Hw / 2, -doorSide * (U.sub / 2)]} s={[0.08, Hw, U.ud - 0.04]} m={mats.wall} />)}
           </>}
           {/* jendela: aksen kaca pada dinding belakang, satu per bilik */}
-          {!room.exteriorDoor && Array.from({ length: units }).map((_, k) => <B key={`wn${k}`} p={[-w / 2 + ((k + 0.5) * w) / units, Hw * 0.55, -doorSide * (d / 2 - t / 2 - 0.02)]} s={[Math.min((w / units) * 0.55, 4), 0.9, 0.04]} m={mats.glass} />)}
+          {!room.exteriorDoor && Array.from({ length: units }).map((_, k) => <WindowCurtain key={`wn${k}`} x={-w / 2 + ((k + 0.5) * w) / units} winW={Math.min((w / units) * 0.55, 4)} z={-doorSide * (d / 2 - t / 2 - 0.02)} inward={doorSide} Hw={Hw} t={t} mats={mats} />)}
         </>
       )}
       {garden && <>

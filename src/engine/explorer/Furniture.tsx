@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import type { LaidOutRoom } from './types'
 import { unitGeom } from './layout'
 
-export interface Mats { white: THREE.Material; wood: THREE.Material; teal: THREE.Material; dark: THREE.Material; sage: THREE.Material; green: THREE.Material; leaf: THREE.Material; steel: THREE.Material; water: THREE.Material; warm: THREE.Material; alert: THREE.Material }
+export interface Mats { white: THREE.Material; wood: THREE.Material; teal: THREE.Material; dark: THREE.Material; sage: THREE.Material; green: THREE.Material; leaf: THREE.Material; steel: THREE.Material; water: THREE.Material; warm: THREE.Material; alert: THREE.Material; curtain?: THREE.Material }
 const box = new THREE.BoxGeometry(1, 1, 1)
 const cyl = new THREE.CylinderGeometry(1, 1, 1, 20)
 const tor = new THREE.TorusGeometry(1, 0.28, 16, 36)
@@ -138,16 +138,24 @@ function Unit({ room, k, m }: { room: LaidOutRoom; k: number; m: Mats }) {
   const sc = Math.max(0.64, Math.min(U.s, U.sv)) // skala furnitur = skala model kamar (minimum agar bed tidak terlalu kecil)
   const P = (u: number, y: number, v: number): V3 => [-room.w / 2 + k * U.uw + u, y, back * (U.sub - room.d / 2 + v)]
   const S = (x: number, y: number, z: number): V3 => [x * sc, y, z * sc] // ukuran: x sepanjang u, z sepanjang v
-  const bedL = 2.1 * 1.05 * sc
+  const bedL = 2.1 * 1.05 * sc, bedW = 0.9 * 1.05 * sc
   const bedV = U.ud * 0.56
+  // Standard: dua bed (seperti model kamar Standard di halaman fasilitas), di luar area kamar mandi
+  const bedVs = tier === 'standard'
+    ? (() => { const v1 = U.bathV + 0.18 + bedW / 2; return [v1, Math.min(U.ud - 0.3 - bedW / 2, v1 + bedW + 0.55)] })()
+    : [bedV]
   const far = U.uw // sekat timur
   return (
     <group>
-      {/* tempat tidur: kepala di sekat barat, memanjang sejajar fasad */}
-      <Bed p={P(0.06 + bedL / 2, 0, bedV)} m={m} r={Math.PI / 2} sc={sc} />
-      {/* meja samping di sisi jendela & sisi pintu */}
-      <B p={P(0.28 * sc, 0.3, bedV + 0.78 * sc)} s={S(0.42, 0.6, 0.42)} m={m.wood} />
-      <B p={P(0.28 * sc, 0.3, bedV - 0.78 * sc)} s={S(0.42, 0.6, 0.42)} m={m.wood} />
+      {/* tempat tidur: kepala di sekat barat, memanjang sejajar fasad (Standard: 2 bed berdampingan + gordyn pemisah) */}
+      {bedVs.map((v, i) => <Bed key={`b${i}`} p={P(0.06 + bedL / 2, 0, v)} m={m} r={Math.PI / 2} sc={sc} />)}
+      {/* meja samping di tiap sisi bed */}
+      {[...new Set(bedVs.flatMap((v) => [v - bedW / 2 - 0.2 * sc, v + bedW / 2 + 0.2 * sc]).filter((v) => v > U.bathV + 0.15 && v < U.ud - 0.15).map((v) => Math.round(v * 20) / 20))].map((v) => <B key={`n${v}`} p={P(0.28 * sc, 0.3, v)} s={S(0.42, 0.6, 0.36)} m={m.wood} />)}
+      {bedVs.length > 1 && <>
+        {/* rel & gordyn privasi di antara dua bed */}
+        <B p={P(0.06 + bedL / 2 + 0.1, 2.3, (bedVs[0] + bedVs[1]) / 2)} s={[bedL + 0.3, 0.03, 0.03]} m={m.steel} />
+        <B p={P(0.06 + bedL * 0.62, 1.4, (bedVs[0] + bedVs[1]) / 2)} s={[bedL * 0.75, 1.75, 0.03]} m={m.curtain ?? m.warm} />
+      </>}
       {/* kamar mandi dalam (sudut barat dekat koridor dalam), pintunya menghadap ke timur */}
       <B p={P(U.bathU / 2, 1.15, U.bathV / 2 + 0.05)} s={[U.bathU - 0.04, 2.3, U.bathV - 0.04]} m={m.white} />
       <B p={P(U.bathU + 0.01, 1.0, U.bathV / 2 + 0.05)} s={[0.03, 2.0, 0.8 * sc]} m={m.sage} />
