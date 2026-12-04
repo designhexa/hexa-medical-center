@@ -20,10 +20,11 @@ function Inner() {
   useMotionValueEvent(p, 'change', (v) => setStage(v < 0.62 ? -1 : Math.min(3, Math.floor(((v - 0.62) / 0.38) * 4))))
   const floors = [...hospital.floors].reverse()
   const activeFloor = stage >= 0 ? hospital.floors[stage] : null
+  // mobile: kartu narasi di atas, model 3D mengisi ruang di bawahnya agar tidak tertutup
   return (
-    <div className="relative grid h-full min-h-[680px] bg-gradient-to-b from-[#dcebe4] via-[#eaf3ee] to-[#f8f8f2] lg:grid-cols-[clamp(520px,44vw,660px)_1fr]">
-      <div className="relative z-10 flex flex-col justify-end p-4 pb-20 pt-24 lg:justify-stretch lg:pb-[5px] lg:pt-24 lg:pl-[max(clamp(1rem,4vw,3rem),calc((100vw-88rem)/2+3rem))] lg:pr-4">
-        <div className="rounded-[var(--radius-card)] glass-nav p-6 shadow-[var(--shadow-float)] lg:flex lg:h-full lg:flex-col lg:justify-center lg:overflow-y-auto lg:p-10 lg:[@media(max-height:800px)]:p-7">
+    <div className="relative grid h-full min-h-[680px] grid-rows-[auto_minmax(0,1fr)] bg-gradient-to-b from-[#dcebe4] via-[#eaf3ee] to-[#f8f8f2] lg:grid-cols-[clamp(520px,44vw,660px)_1fr] lg:grid-rows-1">
+      <div className="relative z-10 flex flex-col justify-start p-4 pb-0 pt-20 lg:justify-stretch lg:pb-[5px] lg:pt-24 lg:pl-[max(clamp(1rem,4vw,3rem),calc((100vw-88rem)/2+3rem))] lg:pr-4">
+        <div className="rounded-[var(--radius-card)] glass-nav p-5 shadow-[var(--shadow-float)] sm:p-6 lg:flex lg:h-full lg:flex-col lg:justify-center lg:overflow-y-auto lg:p-10 lg:[@media(max-height:800px)]:p-7">
           <p className="eyebrow">Explore Our Facilities</p>
           <h2 className="display-lg mt-3 text-teal-deep [@media(max-height:800px)]:lg:text-4xl">Setiap lantai, satu cerita.</h2>
           <p className="mt-3 hidden text-ink/70 sm:block [@media(max-height:740px)]:hidden">Gulir untuk memisahkan gedung menjadi empat lantai. Putar model dengan menyeret.</p>
@@ -33,10 +34,10 @@ function Inner() {
                 <span className="font-display text-xl font-extrabold">{f.level}</span><span><span className="block font-display text-sm font-bold">{f.name}</span><span className={cn('text-xs', on ? 'text-white/75' : 'text-ink/55')}>{f.tagline}</span></span>
               </li>) })}
           </ol>
-          <LinkButton to="/explore" size="lg" className="mt-6 w-full justify-center sm:w-auto [@media(max-height:800px)]:mt-4"><Layers size={18} /> Buka Hospital Explorer</LinkButton>
+          <LinkButton to="/explore" size="lg" className="mt-4 w-full sm:mt-6 justify-center sm:w-auto [@media(max-height:800px)]:mt-4"><Layers size={18} /> Buka Hospital Explorer</LinkButton>
         </div>
       </div>
-      <div className="absolute inset-0 lg:static">
+      <div className="relative min-h-0 lg:static">
         {webgl ? (
           <LazyMount rootMargin="500px" className="h-full w-full" fallback={<ViewportSkeleton label="Menyiapkan model 3D…" />}>
             <LazyExplorerCanvas model={hospital} explode={explode} variant="embedded" isolatedFloor={activeFloor?.id ?? null} isolationMode="ghost" showRoute={false} reducedMotion={reduced} autoRotate={!reduced} />

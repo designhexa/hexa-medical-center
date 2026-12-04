@@ -25,8 +25,9 @@ export default function ServiceDetail() {
         <div className="flex flex-wrap gap-3"><LinkButton to={`/doctors?spec=${s.slug}`} variant="light">Temukan dokter</LinkButton>{s.slug === 'medical-checkup' ? <LinkButton to="/medical-checkup" variant="glass">Lihat paket</LinkButton> : <LinkButton to="/appointment" variant="glass">Buat Janji Temu</LinkButton>}</div>
       </PageHero>
       <div className="container-x">
-        <figure className={img === 'loaded' ? '-mt-6 mb-2 overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-soft)] md:-mt-14' : 'hidden'}>
-          <ServiceImage key={s.slug} slug={s.slug} alt={`Layanan ${s.name}`} priority onStatus={setImg} className="aspect-[16/8] w-full md:aspect-[21/8]" />
+        {/* foto layanan berrasio 16:9 — ditampilkan utuh dan tidak melebar penuh */}
+        <figure className={img === 'loaded' ? 'mx-auto -mt-6 mb-2 max-w-3xl overflow-hidden rounded-[var(--radius-card)] bg-mint shadow-[var(--shadow-soft)] md:-mt-14' : 'hidden'}>
+          <ServiceImage key={s.slug} slug={s.slug} alt={`Layanan ${s.name}`} priority onStatus={setImg} className="aspect-video w-full" />
         </figure>
       </div>
       <div className="container-x grid gap-10 py-14 lg:grid-cols-[1.2fr_1fr] md:py-20">

@@ -7,6 +7,7 @@ import { CameraRig, type Goal } from '@/engine/explorer/CameraRig'
 import { HotspotMarker } from '@/engine/hotspot/HotspotMarker'
 import type { Hotspot } from '@/engine/hotspot'
 import type { MriStep } from '@/data/procedures'
+import { Patient } from './Patient'
 
 const M = {
   white: new THREE.MeshStandardMaterial({ color: '#f6f6f1', roughness: 0.5 }),
@@ -17,8 +18,6 @@ const M = {
   wall: new THREE.MeshStandardMaterial({ color: '#f1f5f1', roughness: 0.95 }),
   wood: new THREE.MeshStandardMaterial({ color: '#b98f63', roughness: 0.6 }),
   glass: new THREE.MeshStandardMaterial({ color: '#8ec9cb', transparent: true, opacity: 0.25, roughness: 0.1 }),
-  gown: new THREE.MeshStandardMaterial({ color: '#b8d5c5', roughness: 0.8 }),
-  skin: new THREE.MeshStandardMaterial({ color: '#e6c9ae', roughness: 0.8 }),
   glow: new THREE.MeshBasicMaterial({ color: '#19d3d6', transparent: true, opacity: 0.6, depthWrite: false }),
 }
 const box = new THREE.BoxGeometry(1, 1, 1)
@@ -45,19 +44,6 @@ export function TableTop() {
   return <primitive object={top} />
 }
 useGLTF.preload(MRI_GLB)
-
-/** Figur pasien berbaring; titik asal di permukaan alas, kepala ke arah -z. */
-export function Patient({ visible }: { visible: boolean }) {
-  return (
-    <group visible={visible} position={[0, 0.2, -0.35]}>
-      <mesh material={M.gown} position={[0, -0.07, 0.35]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 1, 0.65]}><capsuleGeometry args={[0.2, 0.7, 6, 14]} /></mesh>
-      <mesh material={M.gown} position={[-0.1, -0.11, 1.15]} rotation={[Math.PI / 2, 0, 0]}><capsuleGeometry args={[0.075, 0.85, 6, 10]} /></mesh>
-      <mesh material={M.gown} position={[0.1, -0.11, 1.15]} rotation={[Math.PI / 2, 0, 0]}><capsuleGeometry args={[0.075, 0.85, 6, 10]} /></mesh>
-      <mesh material={M.skin} position={[0, 0.03, -0.38]}><sphereGeometry args={[0.17, 20, 16]} /></mesh>
-      <mesh material={M.teal} position={[0, 0.06, -0.4]} scale={[1.02, 1.02, 1.02]}><sphereGeometry args={[0.18, 20, 16, 0, Math.PI * 2, 0, 0.7]} /></mesh>
-    </group>
-  )
-}
 
 function Room({ stepRef }: { stepRef: React.MutableRefObject<MriStep> }) {
   const table = useRef<THREE.Group>(null)
@@ -93,7 +79,7 @@ function Room({ stepRef }: { stepRef: React.MutableRefObject<MriStep> }) {
       {/* meja: hanya papan yang bergeser; pedestal ikut Scanner dan diam */}
       <group ref={table}>
         <TableTop />
-        <group ref={patient} position={[0, 1.02, 1.9]}><Patient visible /></group>
+        <group ref={patient} position={[0, 1.02, 1.68]}><Patient /></group>
       </group>
     </group>
   )

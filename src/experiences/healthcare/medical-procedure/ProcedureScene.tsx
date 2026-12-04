@@ -8,7 +8,7 @@ import { HotspotMarker } from '@/engine/hotspot/HotspotMarker'
 import type { Hotspot } from '@/engine/hotspot'
 import type { GuideKind, GuideStep } from '@/data/procedureGuides'
 import { useEq } from './EquipmentViewer'
-import { Patient } from './MriScene'
+import { Patient } from './Patient'
 
 type StepRef = React.MutableRefObject<GuideStep>
 const NAMES: Record<GuideKind, string> = { ct: 'CT Scan', usg: 'USG', xray: 'Digital X-Ray', lab: 'laboratorium' }
@@ -28,9 +28,9 @@ function CtModel({ stepRef }: { stepRef: StepRef }) {
     spin.current += ((s.active ? 4 : 0) - spin.current) * ease(dt, 2)
     if (ring) ring.rotation.z += spin.current * dt
     if (table) table.position.z = z0 - cur.current * 1.5
-    if (patient.current) { patient.current.position.z = 1.55 - cur.current * 1.5; patient.current.visible = !!s.patient }
+    if (patient.current) { patient.current.position.z = 1.18 - cur.current * 1.5; patient.current.visible = !!s.patient }
   })
-  return <><primitive object={root} /><group ref={patient} position={[0, 1.02, 1.55]}><Patient visible /></group></>
+  return <><primitive object={root} /><group ref={patient} position={[0, 1.02, 1.18]}><Patient /></group></>
 }
 
 function UsgModel({ stepRef }: { stepRef: StepRef }) {
@@ -45,12 +45,13 @@ function UsgModel({ stepRef }: { stepRef: StepRef }) {
     if (patient.current) patient.current.visible = !!s.patient
     if (probe) {
       const t = clock.elapsedTime
-      const target = new THREE.Vector3(-1.9 + Math.sin(t * 0.9) * 0.08, 0.86, 0.55 + Math.cos(t * 0.7) * 0.12)
+      // perut pasien yang bersandar ±30°
+      const target = new THREE.Vector3(-1.96 + Math.sin(t * 0.9) * 0.06, 0.86, -0.06 + Math.cos(t * 0.7) * 0.07)
       probe.position.lerpVectors(rest, target, k.current)
       probe.rotation.x = -k.current * 0.5
     }
   })
-  return <><primitive object={root} /><group ref={patient} position={[-2, 0.58, 0.55]}><Patient visible /></group></>
+  return <><primitive object={root} /><group ref={patient} position={[-2, 0.586, -0.08]}><Patient recline={0.52} headLift={0} /></group></>
 }
 
 function XrayModel({ stepRef }: { stepRef: StepRef }) {
@@ -71,7 +72,7 @@ function XrayModel({ stepRef }: { stepRef: StepRef }) {
   return (
     <>
       <primitive object={root} />
-      <group ref={patient} position={[0, 0.745, 0.35]}><Patient visible /></group>
+      <group ref={patient} position={[0, 0.745, 0.42]}><Patient headLift={0} /></group>
       {/* berkas cahaya kolimator dari tabung ke meja */}
       <mesh ref={beam} position={[0, 1.35, 0.2]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[0.42, 1.2, 4, 1, true]} /><meshBasicMaterial color="#fff4c2" transparent opacity={0} depthWrite={false} side={THREE.DoubleSide} /></mesh>
     </>
