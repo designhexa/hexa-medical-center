@@ -4,7 +4,7 @@ import { roomTiers, roomHotspots } from '@/data/rooms'
 import { rupiah } from '@/utils/format'
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { ViewportSkeleton } from '@/components/shared/Skeleton'
-import { ArtPlaceholder } from '@/components/shared/ArtPlaceholder'
+import { FacilityImage } from '@/components/shared/FacilityImage'
 import { HotspotPanel, type Hotspot } from '@/engine/hotspot'
 import { useReducedMotion } from '@/engine/motion'
 import { LinkButton } from '@/components/ui/button'
@@ -32,10 +32,10 @@ export function RoomShowcase() {
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <div className="relative min-h-[420px] overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-b from-[#e3efe9] to-[#f4f4ec] shadow-[var(--shadow-soft)] lg:h-[540px]">
           {webgl ? (
-            <ErrorBoundary fallback={<ArtPlaceholder kind="room" className="h-full min-h-[420px]" label="Ilustrasi kamar" />}>
+            <ErrorBoundary fallback={<FacilityImage slug="rawat-inap" label="Kamar rawat inap" className="h-full min-h-[420px]" />}>
               <Suspense fallback={<ViewportSkeleton label="Memuat ruang 3D…" />}><RoomScene tier={tier} hotspots={hotspots} active={active} onSelect={(h) => setActive(h.id)} reduced={reduced} /></Suspense>
             </ErrorBoundary>
-          ) : <ArtPlaceholder kind="room" file="room-standard.jpg" className="h-full min-h-[420px]" label="Ilustrasi kamar" />}
+          ) : <FacilityImage slug="rawat-inap" label="Kamar rawat inap" className="h-full min-h-[420px]" />}
           <p className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/80 px-3 py-1 text-[11px] text-ink/60 backdrop-blur">Model ruangan 3D prosedural · seret untuk melihat ke segala sisi</p>
         </div>
         <div className="flex flex-col gap-4">
