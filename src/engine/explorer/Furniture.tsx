@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import type { LaidOutRoom } from './types'
+import { unitGeom } from './layout'
 
 export interface Mats { white: THREE.Material; wood: THREE.Material; teal: THREE.Material; dark: THREE.Material; sage: THREE.Material; green: THREE.Material; leaf: THREE.Material; steel: THREE.Material; water: THREE.Material; warm: THREE.Material; alert: THREE.Material }
 const box = new THREE.BoxGeometry(1, 1, 1)
@@ -112,15 +113,61 @@ export function Shrub({ p, s = 1, m }: { p: V3; s?: number; m: TreeMats }) {
   return <group position={p} scale={s}>{puffs.map((q, i) => <mesh key={i} geometry={ico} material={q.k ? m.green : m.leaf} position={q.p} scale={[q.s, q.s * 0.8, q.s]} />)}</group>
 }
 
-const Bed = ({ p, m, r = 0 }: { p: V3; m: Mats; r?: number }) => (
-  <group position={p} rotation={[0, r, 0]}>
+/** Tempat tidur pasien ±0,95 × 2,1 m (skala 1). Bantal di −z lokal. */
+const Bed = ({ p, m, r = 0, sc = 1 }: { p: V3; m: Mats; r?: number; sc?: number }) => (
+  <group position={p} rotation={[0, r, 0]} scale={[1.05 * sc, 1, 1.05 * sc]}>
     <B p={[0, 0.32, 0]} s={[0.9, 0.12, 2]} m={m.steel} />
     <B p={[0, 0.46, 0.05]} s={[0.84, 0.18, 1.85]} m={m.white} />
     <B p={[0, 0.6, -0.72]} s={[0.5, 0.1, 0.3]} m={m.sage} />
     <B p={[0, 0.7, 0.55]} s={[0.84, 0.04, 0.8]} m={m.teal} />
     <B p={[0, 0.55, 1.02]} s={[0.9, 0.7, 0.06]} m={m.wood} />
+    <B p={[0, 0.62, -1.0]} s={[0.9, 0.85, 0.06]} m={m.wood} />
   </group>
 )
+
+/**
+ * Isi satu bilik kamar rawat inap, mengikuti tata letak model kamar di halaman fasilitas.
+ * Sumbu bilik: u sepanjang fasad (u = 0 di sekat barat), v dari dinding koridor dalam (v = 0) ke jendela.
+ * Kamar mandi di sudut barat dekat pintu; tempat tidur kepalanya menempel sekat barat (sejajar kamar mandi);
+ * sofa di sisi jendela, pantry/lemari di dinding pintu.
+ */
+function Unit({ room, k, m }: { room: LaidOutRoom; k: number; m: Mats }) {
+  const U = unitGeom(room)
+  const tier = room.tier ?? 'standard'
+  const back = room.side === 'N' ? -1 : 1 // arah jendela
+  const sc = Math.max(0.64, Math.min(U.s, U.sv)) // skala furnitur = skala model kamar (minimum agar bed tidak terlalu kecil)
+  const P = (u: number, y: number, v: number): V3 => [-room.w / 2 + k * U.uw + u, y, back * (U.sub - room.d / 2 + v)]
+  const S = (x: number, y: number, z: number): V3 => [x * sc, y, z * sc] // ukuran: x sepanjang u, z sepanjang v
+  const bedL = 2.1 * 1.05 * sc
+  const bedV = U.ud * 0.56
+  const far = U.uw // sekat timur
+  return (
+    <group>
+      {/* tempat tidur: kepala di sekat barat, memanjang sejajar fasad */}
+      <Bed p={P(0.06 + bedL / 2, 0, bedV)} m={m} r={Math.PI / 2} sc={sc} />
+      {/* meja samping di sisi jendela & sisi pintu */}
+      <B p={P(0.28 * sc, 0.3, bedV + 0.78 * sc)} s={S(0.42, 0.6, 0.42)} m={m.wood} />
+      <B p={P(0.28 * sc, 0.3, bedV - 0.78 * sc)} s={S(0.42, 0.6, 0.42)} m={m.wood} />
+      {/* kamar mandi dalam (sudut barat dekat koridor dalam), pintunya menghadap ke timur */}
+      <B p={P(U.bathU / 2, 1.15, U.bathV / 2 + 0.05)} s={[U.bathU - 0.04, 2.3, U.bathV - 0.04]} m={m.white} />
+      <B p={P(U.bathU + 0.01, 1.0, U.bathV / 2 + 0.05)} s={[0.03, 2.0, 0.8 * sc]} m={m.sage} />
+      {/* lemari / pantry di dinding pintu, ujung timur */}
+      {tier === 'vip' || tier === 'executive'
+        ? <B p={P(far - 0.75 * sc - 0.05, 0.45, 0.3 * sc + 0.05)} s={S(1.5, 0.9, 0.6)} m={m.wood} />
+        : <B p={P(far - 0.5 * sc - 0.05, 0.9, 0.3 * sc + 0.05)} s={S(1.0, 1.8, 0.6)} m={m.wood} />}
+      {/* kursi / sofa pendamping di sisi jendela */}
+      {tier === 'standard'
+        ? <C p={P(far - 0.55 * sc, 0.25, U.ud - 0.6 * sc)} s={S(0.24, 0.5, 0.24)} m={m.teal} />
+        : <B p={P(far - 0.95 * sc - 0.08, 0.27, U.ud - 0.42 * sc - 0.08)} s={S(tier === 'deluxe' ? 1.6 : 1.9, 0.45, 0.75)} m={m.sage} />}
+      {/* eksekutif: meja makan & kursi */}
+      {tier === 'executive' && <>
+        <C p={P(far - 1.1 * sc, 0.22, U.ud * 0.42)} s={S(0.45, 0.44, 0.45)} m={m.wood} />
+        <B p={P(far - 1.1 * sc - 0.6 * sc, 0.27, U.ud * 0.42)} s={S(0.45, 0.45, 0.45)} m={m.teal} />
+        <B p={P(far - 1.1 * sc + 0.6 * sc, 0.27, U.ud * 0.42)} s={S(0.45, 0.45, 0.45)} m={m.teal} />
+      </>}
+    </group>
+  )
+}
 
 /** Furnitur sederhana yang tetap memberi karakter pada tiap ruangan. Koordinat lokal; `back` = arah dinding belakang (±1). */
 export function Furniture({ room, m }: { room: LaidOutRoom; m: Mats }) {
@@ -150,6 +197,16 @@ export function Furniture({ room, m }: { room: LaidOutRoom; m: Mats }) {
       items.push(<B key="cr" p={[0, 0.35, -back * 1.2]} s={[1.4, 0.7, 0.6]} m={m.alert} />)
       break
     case 'ward':
+      if (room.units && room.units > 1) {
+        for (let k = 0; k < room.units; k++) items.push(<Unit key={`u${k}`} room={room} k={k} m={m} />)
+        // koridor dalam: bangku tunggu & tanaman bila cukup lebar
+        const U = unitGeom(room)
+        if (U.sub > 2.2) for (const sx of [-1, 1]) {
+          const x = sx * (w / 4)
+          items.push(<B key={`bn${sx}`} p={[x, 0.24, -back * (d / 2 - 0.35)]} s={[1.3, 0.1, 0.4]} m={m.wood} />, <Tree key={`pl${sx}`} p={[x + 1.0, 0, -back * (d / 2 - 0.4)]} s={0.55} m={m} />)
+        }
+        break
+      }
       for (let i = 0; i < 2; i++) items.push(<Bed key={i} p={[-w / 4 + i * (w / 2), 0, back * 0.1]} m={m} r={back > 0 ? Math.PI : 0} />, <B key={`n${i}`} p={[-w / 4 + i * (w / 2) + 0.75, 0.3, bz]} s={[0.4, 0.6, 0.4]} m={m.wood} />)
       items.push(<B key="sofa" p={[w / 2 - 0.9, 0.3, back * -1.0]} s={[1.3, 0.5, 0.6]} m={m.sage} />)
       break

@@ -14,13 +14,13 @@ export const hospitalSpec: ModelSpec = {
     {
       id: 'f1', level: 1, name: 'Lantai 1', tagline: 'Penerimaan, IGD & penunjang',
       rooms: [
-        { id: 'igd', name: 'IGD', category: 'emergency', side: 'N', width: 7, furniture: 'bed', serviceSlug: 'igd', description: 'Instalasi Gawat Darurat beroperasi 24 jam dengan akses ambulans terpisah dari pintu utama.', hours: '24 jam', highlights: ['Triase cepat', 'Akses ambulans terpisah', 'Ruang resusitasi'] },
+        { id: 'igd', name: 'IGD', category: 'emergency', side: 'N', width: 7, furniture: 'bed', serviceSlug: 'igd', exteriorDoor: true, description: 'Instalasi Gawat Darurat beroperasi 24 jam. Pintu IGD berada di sisi belakang gedung dengan area drop zone ambulans langsung dari jalan lingkar.', hours: '24 jam', highlights: ['Triase cepat', 'Pintu & drop zone terpisah', 'Ruang resusitasi'] },
         { id: 'registration', name: 'Pendaftaran', category: 'public', side: 'N', width: 5, furniture: 'counter', description: 'Loket pendaftaran pasien baru dan lama, verifikasi data, serta informasi antrean.', hours: '07.00–20.00', highlights: ['Pasien baru & lama', 'Mesin antrean mandiri', 'Pusat informasi'] },
         { id: 'lab', name: 'Laboratorium', category: 'diagnostic', side: 'N', width: 5, furniture: 'lab', serviceSlug: 'medical-checkup', description: 'Pemeriksaan laboratorium klinik dengan ruang pengambilan sampel yang tenang dan privat.', hours: '07.00–21.00', highlights: ['Pengambilan sampel', 'Hasil digital', 'Ruang puasa'] },
         { id: 'radiology', name: 'Radiologi', category: 'diagnostic', side: 'N', width: 6, furniture: 'scanner', description: 'Digital X-Ray, USG, CT Scan, dan MRI dalam satu zona terpadu.', hours: '07.00–21.00', highlights: ['MRI & CT Scan', 'Digital X-Ray', 'USG'] },
-        { id: 'pharmacy', name: 'Farmasi', category: 'support', side: 'S', width: 5, furniture: 'pharmacy', description: 'Penyerahan obat dan konseling penggunaan obat oleh apoteker.', hours: '07.00–22.00', highlights: ['Konseling obat', 'Antrean terpisah'] },
-        { id: 'lobby', name: 'Main Lobby', category: 'public', side: 'S', width: 8, furniture: 'seats', description: 'Lobi utama dengan atrium bercahaya alami, pusat informasi, dan akses ke seluruh lantai.', hours: '24 jam', highlights: ['Atrium tropis', 'Pusat informasi', 'Akses kursi roda'] },
-        { id: 'waiting', name: 'Ruang Tunggu', category: 'public', side: 'S', width: 7, furniture: 'seats', description: 'Ruang tunggu luas dengan layar antrean dan area ramah anak.', hours: '07.00–21.00', highlights: ['Layar antrean', 'Area anak', 'Pantry'] },
+        { id: 'pharmacy', name: 'Farmasi', category: 'support', side: 'S', width: 10.2, furniture: 'pharmacy', description: 'Penyerahan obat dan konseling penggunaan obat oleh apoteker.', hours: '07.00–22.00', highlights: ['Konseling obat', 'Antrean terpisah'] },
+        { id: 'lobby', name: 'Main Lobby', category: 'public', side: 'S', width: 11.6, furniture: 'seats', description: 'Lobi utama dengan atrium bercahaya alami, pusat informasi, dan akses ke seluruh lantai.', hours: '24 jam', highlights: ['Atrium tropis', 'Pusat informasi', 'Akses kursi roda'] },
+        { id: 'waiting', name: 'Ruang Tunggu', category: 'public', side: 'S', width: 7.2, furniture: 'seats', description: 'Ruang tunggu luas dengan layar antrean dan area ramah anak.', hours: '07.00–21.00', highlights: ['Layar antrean', 'Area anak', 'Pantry'] },
       ],
     },
     {
@@ -37,10 +37,11 @@ export const hospitalSpec: ModelSpec = {
     {
       id: 'f3', level: 3, name: 'Lantai 3', tagline: 'Rawat inap',
       rooms: [
-        { id: 'rawat-standard', name: 'Kamar Standard', category: 'inpatient', side: 'N', width: 8, furniture: 'ward', serviceSlug: 'rawat-inap', description: 'Kamar rawat inap standard 1–2 tempat tidur dengan kamar mandi dalam.', hours: '24 jam', highlights: ['Kamar mandi dalam', 'Nurse call'] },
-        { id: 'rawat-vip', name: 'Kamar VIP', category: 'inpatient', side: 'N', width: 8, furniture: 'ward', serviceSlug: 'rawat-inap', description: 'Kamar VIP dengan sofa pendamping, pantry kecil, dan pemandangan taman.', hours: '24 jam', highlights: ['Sofa pendamping', 'Pantry', 'Pemandangan taman'] },
-        { id: 'nurse-station', name: 'Nurse Station', category: 'support', side: 'S', width: 6, furniture: 'counter', description: 'Pos perawat dengan pandangan langsung ke seluruh koridor kamar.', hours: '24 jam', highlights: ['Pemantauan 24 jam'] },
-        { id: 'rawat-deluxe', name: 'Kamar Deluxe', category: 'inpatient', side: 'S', width: 9, furniture: 'ward', serviceSlug: 'rawat-inap', description: 'Kamar Deluxe dengan area duduk pendamping dan jendela lebar.', hours: '24 jam', highlights: ['Area duduk', 'Jendela lebar'] },
+        { id: 'rawat-deluxe', name: 'Kamar Deluxe', category: 'inpatient', side: 'N', width: 20.8, units: 4, tier: 'deluxe', furniture: 'ward', serviceSlug: 'rawat-inap', description: 'Empat kamar Deluxe dengan area duduk pendamping dan jendela lebar.', hours: '24 jam', highlights: ['4 kamar', 'Area duduk', 'Jendela lebar'] },
+        { id: 'rawat-vip', name: 'Kamar VIP', category: 'inpatient', side: 'N', width: 23.2, units: 4, tier: 'vip', furniture: 'ward', serviceSlug: 'rawat-inap', description: 'Empat kamar VIP dengan sofa pendamping, pantry kecil, dan pemandangan taman.', hours: '24 jam', highlights: ['4 kamar', 'Sofa pendamping', 'Pantry'] },
+        { id: 'rawat-standard', name: 'Kamar Standard', category: 'inpatient', side: 'S', width: 18.4, units: 4, tier: 'standard', furniture: 'ward', serviceSlug: 'rawat-inap', description: 'Empat kamar Standard dengan satu tempat tidur dan kamar mandi dalam.', hours: '24 jam', highlights: ['4 kamar', 'Kamar mandi dalam', 'Nurse call'] },
+        { id: 'rawat-executive', name: 'Kamar Eksekutif', category: 'inpatient', side: 'S', width: 18.6, units: 3, tier: 'executive', furniture: 'ward', serviceSlug: 'rawat-inap', description: 'Tiga kamar eksekutif dengan ruang duduk pendamping, pantry, dan kamar mandi dalam.', hours: '24 jam', highlights: ['3 kamar', 'Ruang duduk', 'Pantry'] },
+        { id: 'nurse-station', name: 'Nurse Station', category: 'support', side: 'S', width: 5.6, furniture: 'counter', description: 'Pos perawat di ujung timur lantai, tepat di samping tangga dan lift — titik pertama yang ditemui saat tiba di lantai rawat inap.', hours: '24 jam', highlights: ['Pemantauan 24 jam'] },
       ],
     },
     {

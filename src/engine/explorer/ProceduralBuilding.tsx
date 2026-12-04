@@ -4,9 +4,10 @@ import { Line } from '@react-three/drei'
 import { HtmlOverlay as Html } from '@/engine/hotspot/HtmlOverlay'
 import * as THREE from 'three'
 import type { LaidOutFloor, LaidOutModel, LaidOutRoom, Segment } from './types'
-import { stairGeom } from './layout'
+import { stairGeom, unitGeom, UNIT_DOOR_W } from './layout'
 import { Furniture, B, Tree, Pine, Palm, Shrub, type Mats } from './Furniture'
 import { EntranceCanopy } from './EntranceCanopy'
+import { RingRoad, ErEntrance, ringRoad } from './Site'
 import { HotspotMarker } from '@/engine/hotspot/HotspotMarker'
 import { categoryMeta } from '@/data/hospital'
 
@@ -65,6 +66,7 @@ function Entrance({ model }: { model: LaidOutModel }) {
   return (
     <group>
       <EntranceCanopy position={[lobby.doorX, 0, z]} />
+      {model.rooms.filter((r) => r.exteriorDoor && r.level === 1 && r.side === 'N').map((r) => <ErEntrance key={r.id} model={model} x={r.cx} />)}
       <Html position={[lobby.doorX, 4.5, z + 2.6]} center distanceFactor={14} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
         <div className="whitespace-nowrap rounded-full bg-teal-deep px-4 py-1.5 font-display text-sm font-extrabold tracking-[0.2em] text-white shadow-lg">HEXA · PINTU UTAMA</div>
       </Html>
@@ -167,7 +169,7 @@ function Floor({ floor, model, explodeRef, isolatedFloor, isolationMode, transpa
       ))}
 
       {/* fasad: kaca + sirip kayu vertikal */}
-      <Facade w={w} d={d} Hw={Hw} mats={mats} entranceX={floor.level === 1 ? model.roomById(spec.entranceRoomId)?.doorX ?? 0 : null} />
+      <Facade w={w} d={d} Hw={Hw} mats={mats} entranceX={floor.level === 1 ? model.roomById(spec.entranceRoomId)?.doorX ?? 0 : null} backDoorX={floor.level === 1 ? floor.rooms.find((r) => r.exteriorDoor && r.side === 'N')?.cx ?? null : null} />
 
       {/* rute ilustratif */}
       {showRoute && seg && routePts.length > 1 && <RouteLayer pts={routePts} offset={segOffset} len={segLen} total={totalLen} />}
@@ -183,7 +185,7 @@ function Floor({ floor, model, explodeRef, isolatedFloor, isolationMode, transpa
   )
 }
 
-function Facade({ w, d, Hw, mats, entranceX }: { w: number; d: number; Hw: number; mats: ReturnType<typeof makeMats>; entranceX: number | null }) {
+function Facade({ w, d, Hw, mats, entranceX, backDoorX = null }: { w: number; d: number; Hw: number; mats: ReturnType<typeof makeMats>; entranceX: number | null; backDoorX?: number | null }) {
   const fins = useRef<THREE.InstancedMesh>(null)
   const n = Math.floor(w / 1.0)
   useLayoutEffect(() => {
@@ -192,12 +194,13 @@ function Facade({ w, d, Hw, mats, entranceX }: { w: number; d: number; Hw: numbe
     let i = 0
     for (const side of [-1, 1]) for (let k = 0; k <= n; k++) {
       const x = -w / 2 + (k * w) / n
-      if (side === 1 && entranceX !== null && Math.abs(x - entranceX) < 3.1) { o.scale.set(0, 0, 0) } else o.scale.set(0.1, Hw, 0.36)
+      const gap = (side === 1 && entranceX !== null && Math.abs(x - entranceX) < 3.1) || (side === -1 && backDoorX !== null && Math.abs(x - backDoorX) < 2.4)
+      if (gap) { o.scale.set(0, 0, 0) } else o.scale.set(0.1, Hw, 0.36)
       o.position.set(x, Hw / 2, side * (d / 2 + 0.2))
       o.updateMatrix(); im.setMatrixAt(i++, o.matrix)
     }
     im.instanceMatrix.needsUpdate = true
-  }, [w, d, Hw, n, entranceX])
+  }, [w, d, Hw, n, entranceX, backDoorX])
   return (
     <group>
       <mesh geometry={box} material={mats.glass} position={[0, Hw / 2, d / 2 + 0.02]} scale={[w, Hw, 0.04]} />
@@ -233,6 +236,22 @@ function Roof({ w, d, H, model, mats }: { w: number; d: number; H: number; model
   )
 }
 
+/** Potongan dinding di antara celah-celah pintu (pusat pintu dalam koordinat lokal x). */
+function doorWalls(w: number, centers: number[], doorW: number): [number, number][] {
+  const out: [number, number][] = []
+  let cur = -w / 2 + 0.02
+  for (const c of centers) { if (c - doorW / 2 > cur) out.push([cur, c - doorW / 2]); cur = c + doorW / 2 }
+  if (w / 2 - 0.02 > cur) out.push([cur, w / 2 - 0.02])
+  return out
+}
+/** Dinding berpintu sepanjang x pada z lokal tertentu, lengkap dengan ambang atas pintu. */
+function DoorWall({ w, z, centers, doorW, Hw, t, m }: { w: number; z: number; centers: number[]; doorW: number; Hw: number; t: number; m: THREE.Material }) {
+  return <>
+    {doorWalls(w, centers, doorW).map(([x0, x1], i) => <B key={`w${i}`} p={[(x0 + x1) / 2, Hw / 2, z]} s={[x1 - x0, Hw, t]} m={m} />)}
+    {centers.map((x, i) => <B key={`h${i}`} p={[x, Hw - 0.3, z]} s={[doorW, 0.6, t]} m={m} />)}
+  </>
+}
+
 interface RoomProps {
   room: LaidOutRoom; mats: ReturnType<typeof makeMats>; Hw: number; t: number; corridor: number
   selected: boolean; hovered: boolean; dimmed: boolean; interactive: boolean; showHotspot: boolean
@@ -256,6 +275,8 @@ function Room({ room, mats, Hw, t, selected, hovered, dimmed, interactive, canHi
   })
   const w = room.w, d = room.d
   const doorSide = room.side === 'N' ? 1 : -1 // arah pintu (menuju koridor) pada sumbu z lokal
+  const units = Math.max(1, room.units ?? 1)
+  const U = units > 1 ? unitGeom(room) : null
   const doorW = 1.3
   const handlers = interactive ? {
     onClick: (e: { stopPropagation: () => void }) => { if (!canHit()) return; e.stopPropagation(); onSelect(room) },
@@ -267,16 +288,24 @@ function Room({ room, mats, Hw, t, selected, hovered, dimmed, interactive, canHi
       <mesh geometry={box} material={tile} position={[0, 0.03, 0]} scale={[w - 0.04, 0.06, d - 0.04]} />
       {!garden && (
         <>
-          {/* dinding belakang & samping */}
-          <B p={[0, Hw / 2, -doorSide * (d / 2 - t / 2)]} s={[w - 0.04, Hw, t]} m={mats.wall} />
+          {/* dinding belakang (berpintu luar bila perlu) & samping */}
+          {room.exteriorDoor ? <>
+            <B p={[-(w / 4 + 0.9), Hw / 2, -doorSide * (d / 2 - t / 2)]} s={[w / 2 - 1.8 + 0.04, Hw, t]} m={mats.wall} />
+            <B p={[w / 4 + 0.9, Hw / 2, -doorSide * (d / 2 - t / 2)]} s={[w / 2 - 1.8 + 0.04, Hw, t]} m={mats.wall} />
+            <B p={[0, Hw - 0.25, -doorSide * (d / 2 - t / 2)]} s={[3.6, 0.5, t]} m={mats.wall} />
+          </> : <B p={[0, Hw / 2, -doorSide * (d / 2 - t / 2)]} s={[w - 0.04, Hw, t]} m={mats.wall} />}
           <B p={[-(w / 2 - t / 2), Hw / 2, 0]} s={[t, Hw, d - 0.04]} m={mats.wall} />
           <B p={[w / 2 - t / 2, Hw / 2, 0]} s={[t, Hw, d - 0.04]} m={mats.wall} />
-          {/* dinding koridor dengan celah pintu */}
-          <B p={[-(w / 4 + doorW / 4), Hw / 2, doorSide * (d / 2 - t / 2)]} s={[w / 2 - doorW / 2, Hw, t]} m={mats.wall} />
-          <B p={[w / 4 + doorW / 4, Hw / 2, doorSide * (d / 2 - t / 2)]} s={[w / 2 - doorW / 2, Hw, t]} m={mats.wall} />
-          <B p={[0, Hw - 0.3, doorSide * (d / 2 - t / 2)]} s={[doorW, 0.6, t]} m={mats.wall} />
-          {/* jendela: aksen kaca pada dinding belakang */}
-          <B p={[0, Hw * 0.55, -doorSide * (d / 2 - t / 2 - 0.02)]} s={[Math.min(w * 0.55, 4), 0.9, 0.04]} m={mats.glass} />
+          {/* dinding koridor utama: satu pintu (ruangan bersekat: pintu menuju koridor dalam) */}
+          <DoorWall w={w} z={doorSide * (d / 2 - t / 2)} centers={[room.doorX - room.cx]} doorW={doorW} Hw={Hw} t={t} m={mats.wall} />
+          {U && <>
+            {/* dinding depan bilik menghadap koridor dalam, satu pintu per bilik */}
+            <DoorWall w={w} z={doorSide * (d / 2 - U.sub)} centers={Array.from({ length: units }, (_, k) => U.unitDoorX(k) - room.cx)} doorW={UNIT_DOOR_W} Hw={Hw} t={0.1} m={mats.wall} />
+            {/* sekat antar bilik (hanya sedalam bilik) */}
+            {Array.from({ length: units - 1 }).map((_, k) => <B key={`pt${k}`} p={[-w / 2 + (k + 1) * U.uw, Hw / 2, -doorSide * (U.sub / 2)]} s={[0.08, Hw, U.ud - 0.04]} m={mats.wall} />)}
+          </>}
+          {/* jendela: aksen kaca pada dinding belakang, satu per bilik */}
+          {!room.exteriorDoor && Array.from({ length: units }).map((_, k) => <B key={`wn${k}`} p={[-w / 2 + ((k + 0.5) * w) / units, Hw * 0.55, -doorSide * (d / 2 - t / 2 - 0.02)]} s={[Math.min((w / units) * 0.55, 4), 0.9, 0.04]} m={mats.glass} />)}
         </>
       )}
       {garden && <>
@@ -345,31 +374,41 @@ export function Grounds({ model, discs = true }: { model: LaidOutModel; discs?: 
     }
   }, [])
   const items = useMemo(() => {
+    const R = ringRoad(model)
+    const cz = (R.zFront + R.zBack) / 2
     const trees: { p: [number, number, number]; s: number; kind: 'tree' | 'pine' }[] = []
-    const n = 30
+    // cincin pepohonan di luar jalan lingkar (bentuk squircle mengikuti jalan)
+    const n = 34
+    const rx = R.x + R.width / 2 + 3.2, rz = (R.zFront - R.zBack) / 2 + R.width / 2 + 3.2
     for (let i = 0; i < n; i++) {
-      const ang = (i / n) * Math.PI * 2 + 0.2
-      const rx = w / 2 + 5 + ((i * 37) % 7) * 0.55, rz = d / 2 + 4 + ((i * 53) % 5) * 0.6
-      const x = Math.cos(ang) * rx, z = Math.sin(ang) * rz
-      if (z > d / 2 && Math.abs(x - ex) < 7) continue // jalur masuk tetap lapang
+      const ang = (i / n) * Math.PI * 2 + 0.15
+      const c = Math.cos(ang), sn = Math.sin(ang)
+      const jitter = ((i * 37) % 7) * 0.45
+      const x = Math.sign(c) * Math.pow(Math.abs(c), 0.45) * (rx + jitter)
+      const z = cz + Math.sign(sn) * Math.pow(Math.abs(sn), 0.45) * (rz + ((i * 53) % 5) * 0.5)
+      if (z > R.zFront && Math.abs(Math.abs(x) - R.spurX) < R.spurW / 2 + R.spurFillet + 1) continue // jalur masuk/keluar tetap lapang
       trees.push({ p: [x, 0, z], s: 1.05 + ((i * 17) % 5) * 0.22, kind: i % 5 === 0 ? 'pine' : 'tree' })
     }
-    // gerombol pohon di sudut belakang agar komposisi tidak terlalu seragam
-    for (const [x, z, sc] of [[-w / 2 - 2.5, -d / 2 - 2, 1.5], [-w / 2 - 1, -d / 2 - 4.2, 1.15], [w / 2 + 2.8, -d / 2 - 2.6, 1.35]] as const) trees.push({ p: [x, 0, z], s: sc, kind: 'tree' })
-    // palem mengapit jalur masuk
+    // pohon peneduh di sisi barat & timur gedung (di antara gedung dan jalan)
+    for (const sx of [-1, 1]) for (const z of [-4, 3]) trees.push({ p: [sx * (w / 2 + 1.6), 0, z], s: 0.85, kind: 'tree' })
+    // palem mengapit pelataran pintu utama
     const palms: { p: [number, number, number]; s: number }[] = []
-    for (const side of [-1, 1]) for (const k of [0, 1, 2]) palms.push({ p: [ex + side * (6.3 + (k % 2) * 0.6), 0, d / 2 + 3.2 + k * 2.6], s: 1.25 + ((k + (side > 0 ? 1 : 0)) % 2) * 0.25 })
-    // semak di sepanjang kaki fasad depan (kecuali depan pintu masuk)
+    for (const side of [-1, 1]) for (const k of [0, 1]) palms.push({ p: [ex + side * (6.3 + (k % 2) * 0.6), 0, d / 2 + 2.8 + k * 3.2], s: 1.25 + ((k + (side > 0 ? 1 : 0)) % 2) * 0.25 })
+    // semak di kaki fasad depan (kecuali pelataran pintu) & sisi barat
     const shrubs: [number, number, number][] = []
     for (let x = -w / 2 + 1; x <= w / 2 - 1; x += 1.6) if (Math.abs(x - ex) > 5.4) shrubs.push([x, 0, d / 2 + 0.8])
     for (let z = -d / 2 + 1.2; z <= d / 2 - 1.2; z += 1.8) shrubs.push([-w / 2 - 0.8, 0, z])
+    // semak di kaki fasad belakang, kecuali di depan pintu IGD
+    const er = model.rooms.find((r) => r.exteriorDoor && r.side === 'N')
+    for (let x = -w / 2 + 1; x <= w / 2 - 1; x += 1.8) if (!er || Math.abs(x - er.cx) > 5.2) shrubs.push([x, 0, -d / 2 - 0.8])
     return { trees, palms, shrubs }
-  }, [w, d, ex])
+  }, [w, d, ex, model])
   const Y = -0.33
   return (
     <group>
       {discs && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.34, 0]}><circleGeometry args={[Math.max(w, d) * 1.25, 64]} /><meshStandardMaterial color="#d9e8dd" roughness={1} /></mesh>}
       {discs && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.33, 0]}><circleGeometry args={[Math.max(w, d) * 0.78, 64]} /><meshStandardMaterial color="#e6efe6" roughness={1} /></mesh>}
+      <RingRoad model={model} erX={model.rooms.find((r) => r.exteriorDoor && r.side === 'N' && r.level === 1)?.cx ?? null} />
       {items.trees.map((t, i) => t.kind === 'pine'
         ? <Pine key={`t${i}`} p={[t.p[0], Y, t.p[2]]} s={t.s} m={{ wood: m.wood, leaf: m.pine, green: m.pine2 }} shadow />
         : <Tree key={`t${i}`} p={[t.p[0], Y, t.p[2]]} s={t.s} m={m} shadow />)}

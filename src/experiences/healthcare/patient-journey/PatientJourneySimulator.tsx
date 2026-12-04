@@ -34,9 +34,11 @@ function Simulator({ config, compact }: { config: JourneyConfig; compact: boolea
   const room = hospital.roomById(j.step.locationId)!
   const prev = j.index > 0 ? j.steps[j.index - 1] : undefined
   const segs: Segment[] = useMemo(() => {
+    // penunjuk arah khusus: dari tangga (atau pintu masuk di Lt 1) menuju ruangan pemandu, mis. Nurse Station
+    if (j.step.guideToId) return routeTo(hospital, j.step.guideToId, 'entrance').slice(-1)
     if (prev && prev.locationId === j.step.locationId) return [{ level: room.level, points: [[room.cx, room.cz], [room.cx + 0.001, room.cz]] }]
     return routeTo(hospital, j.step.locationId, prev ? prev.locationId : 'entrance')
-  }, [prev, j.step.locationId, room])
+  }, [prev, j.step.locationId, j.step.guideToId, room])
   const dest = segs[segs.length - 1]
   useEffect(() => { setViewLevel(dest?.level ?? room.level) }, [j.step.id, dest?.level, room.level])
   // hanya rute di lantai yang sedang dilihat; lantai lain tidak meminjam rute (mis. dari pintu masuk Lt 1)
@@ -68,7 +70,7 @@ function Simulator({ config, compact }: { config: JourneyConfig; compact: boolea
           </div>
           <p className="text-xs font-semibold text-teal-deep/70">{floorName} · {room.name}</p>
         </div>
-        <FloorPlan2D model={hospital} level={viewLevel} highlightIds={[room.id]} selectedRoomId={room.level === viewLevel ? room.id : null} segment={seg ?? hint} hint={!seg && !!hint} animateKey={`${j.step.id}-${viewLevel}`} className="aspect-[16/10] w-full" />
+        <FloorPlan2D model={hospital} level={viewLevel} highlightIds={j.step.guideToId ? [room.id, j.step.guideToId] : [room.id]} selectedRoomId={room.level === viewLevel ? room.id : null} segment={seg ?? hint} hint={!seg && !!hint} animateKey={`${j.step.id}-${viewLevel}`} className="aspect-[16/10] w-full" />
         <AnimatePresence mode="wait">
           {crossFloor && (
             <motion.p key={j.step.id} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-3 flex items-center gap-2 rounded-xl bg-mint/80 px-4 py-2.5 text-sm text-teal-deep">

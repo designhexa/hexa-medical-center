@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef } from 'react'
 import { animate } from 'framer-motion'
-import type { LaidOutModel, Segment } from './types'
-import { stairGeom } from './layout'
+import type { LaidOutModel, LaidOutRoom, Segment } from './types'
+import { stairGeom, unitGeom, UNIT_DOOR_W } from './layout'
 import { categoryMeta } from '@/data/hospital'
 import { useReducedMotion } from '@/engine/motion'
 
@@ -40,7 +40,13 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
     if (!segment) return [] as [number, number][][]
     const eps = 0.04
     // lobi utama tidak dipotong: rute dari pintu masuk terlihat menembus lobi
-    const rects: [number, number, number, number][] = floor.rooms.filter((r) => r.id !== model.spec.entranceRoomId).map((r) => [r.cx - r.w / 2 + eps, r.cx + r.w / 2 - eps, r.cz - r.d / 2 + eps, r.cz + r.d / 2 - eps])
+    // ruangan bersekat: hanya bilik yang memotong; koridor dalam tetap digambar
+    const rects: [number, number, number, number][] = floor.rooms.filter((r) => r.id !== model.spec.entranceRoomId).flatMap((r) => {
+      if ((r.units ?? 1) < 2) return [[r.cx - r.w / 2 + eps, r.cx + r.w / 2 - eps, r.cz - r.d / 2 + eps, r.cz + r.d / 2 - eps] as [number, number, number, number]]
+      const u = unitGeom(r)
+      const za = u.frontZ, zb = r.doorZ + u.sign * r.d
+      return Array.from({ length: u.n }, (_, k) => [u.unitX0(k) + eps, u.unitX0(k) + u.uw - eps, Math.min(za, zb) + eps, Math.max(za, zb) - eps] as [number, number, number, number])
+    })
     // hanya blok lift (utara koridor) yang memotong rute; area tangga tetap digambar agar rute terlihat berawal dari tangga
     rects.push([model.coreX - model.spec.coreWidth / 2 + eps, model.coreX + model.spec.coreWidth / 2 - eps, -d / 2, -cw / 2 - eps])
     const out: [number, number][][] = []
@@ -114,12 +120,29 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
             onClick={() => onSelectRoom?.(r.id)} onKeyDown={(e) => { if (onSelectRoom && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onSelectRoom(r.id) } }}
             onPointerEnter={() => onHoverRoom?.(r.id)} onPointerLeave={() => onHoverRoom?.(null)} style={{ cursor: onSelectRoom ? 'pointer' : 'default', outline: 'none' }}>
             <rect x={r.cx - r.w / 2 + 0.06} y={r.cz - r.d / 2 + 0.06} width={r.w - 0.12} height={r.d - 0.12} rx=".25" fill={fill} fillOpacity={sel ? 1 : hl ? 0.95 : hov ? 0.85 : 0.55} stroke={sel || hl ? '#103f43' : '#ffffff'} strokeWidth={sel || hl ? 0.18 : 0.1} style={{ transition: 'fill-opacity .25s' }} />
+            {(r.units ?? 1) > 1 && (() => {
+              const u = unitGeom(r)
+              const zIn = r.doorZ, zF = u.frontZ, zOut = r.doorZ + u.sign * r.d
+              return <g>
+                {/* koridor dalam */}
+                <rect x={r.cx - r.w / 2 + 0.06} y={Math.min(zIn, zF) + (u.sign > 0 ? 0.06 : 0)} width={r.w - 0.12} height={u.sub - 0.06} fill="#f8f8f2" fillOpacity=".75" />
+                <line x1={r.cx - r.w / 2 + 0.06} x2={r.cx + r.w / 2 - 0.06} y1={zF} y2={zF} stroke="#ffffff" strokeWidth=".12" />
+                {Array.from({ length: u.n }).map((_, k) => <g key={k}>
+                  {k > 0 && <line x1={u.unitX0(k)} x2={u.unitX0(k)} y1={zF} y2={zOut - u.sign * 0.06} stroke="#ffffff" strokeWidth=".12" />}
+                  <rect x={u.unitDoorX(k) - UNIT_DOOR_W / 2} y={zF - 0.1} width={UNIT_DOOR_W} height=".2" fill="#f8f8f2" />
+                </g>)}
+              </g>
+            })()}
             <rect x={r.doorX - 0.65} y={r.doorZ - 0.1} width="1.3" height=".2" fill="#f8f8f2" />
-            <text x={r.cx} y={r.cz + 0.25} textAnchor="middle" fontSize={r.w < 5 ? '.62' : '.72'} fontWeight="700" fill="#103f43" style={{ pointerEvents: 'none' }}>{wrap(r.name, r.w)[0]}</text>
-            {wrap(r.name, r.w)[1] && <text x={r.cx} y={r.cz + 1.0} textAnchor="middle" fontSize={r.w < 5 ? '.62' : '.72'} fontWeight="700" fill="#103f43" style={{ pointerEvents: 'none' }}>{wrap(r.name, r.w)[1]}</text>}
+            {r.exteriorDoor && <rect x={r.cx - 1.6} y={(r.side === 'N' ? -d / 2 : d / 2) - 0.2} width="3.2" height=".3" fill="#c8333a" />}
+            <text x={r.cx} y={labelZ(r) + 0.25} textAnchor="middle" fontSize={r.w < 5 ? '.62' : '.72'} fontWeight="700" fill="#103f43" style={{ pointerEvents: 'none' }}>{wrap(r.name, r.w)[0]}</text>
+            {wrap(r.name, r.w)[1] && <text x={r.cx} y={labelZ(r) + 1.0} textAnchor="middle" fontSize={r.w < 5 ? '.62' : '.72'} fontWeight="700" fill="#103f43" style={{ pointerEvents: 'none' }}>{wrap(r.name, r.w)[1]}</text>}
           </g>
         )
       })}
+      {level === 1 && floor.rooms.filter((r) => r.exteriorDoor).map((r) => (
+        <text key={`ex${r.id}`} x={r.cx + 1.9} y={(r.side === 'N' ? -d / 2 - 1.2 : d / 2 + 1.7)} textAnchor="start" fontSize=".7" fontWeight="800" fill="#c8333a">◀ PINTU IGD · DROP ZONE</text>
+      ))}
       {level === 1 && (() => { const l = model.roomById(model.spec.entranceRoomId)!; return (
         <g><rect x={l.doorX - 1.4} y={d / 2 - 0.1} width="2.8" height=".3" fill="#087f83" /><text x={l.doorX + 1.2} y={d / 2 + 1.7} textAnchor="start" fontSize=".7" fontWeight="800" fill="#087f83">◀ PINTU MASUK</text></g>
       ) })()}
@@ -145,6 +168,8 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
     </svg>
   )
 }
+/** Posisi label: ruangan bersekat → di tengah deretan bilik (bukan di koridor dalam). */
+const labelZ = (r: LaidOutRoom) => ((r.units ?? 1) > 1 ? unitGeom(r).unitZ : r.cz)
 function wrap(name: string, w: number): [string, string?] {
   const max = Math.floor(w * 1.25)
   if (name.length <= max) return [name]

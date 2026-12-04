@@ -16,6 +16,12 @@ export interface RoomSpec {
   /** Slug layanan terkait (untuk tautan) */
   serviceSlug?: string
   highlights?: string[]
+  /** Jumlah bilik kamar bersekat di dalam ruangan (masing-masing berpintu ke koridor) */
+  units?: number
+  /** Kelas kamar rawat inap — menentukan isi tiap bilik */
+  tier?: 'standard' | 'deluxe' | 'vip' | 'executive'
+  /** Ruangan punya pintu luar di dinding belakang (mis. pintu IGD) */
+  exteriorDoor?: boolean
 }
 export interface FloorSpec { id: string; level: number; name: string; tagline: string; rooms: RoomSpec[] }
 export interface ModelSpec {

@@ -6,6 +6,8 @@ export interface JourneyStep {
   detail: string
   /** ID lokasi (ruangan) pada model atau 'entrance' */
   locationId: string
+  /** Opsional: penunjuk arah pada denah menuju ruangan lain (mis. pos perawat), dimulai dari tangga/pintu masuk lantai itu */
+  guideToId?: string
   duration?: string
   checklist?: string[]
   /** Langkah hanya muncul bila flag ini bernilai true */
