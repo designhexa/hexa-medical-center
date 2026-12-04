@@ -71,6 +71,7 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
   }, [segment, floor, model, d, cw])
   const dStr = useMemo(() => subpaths.map((sp) => 'M' + sp.map((p) => `${p[0]} ${p[1]}`).join(' L')).join(' '), [subpaths])
   const endPt = subpaths.length ? subpaths[subpaths.length - 1][subpaths[subpaths.length - 1].length - 1] : null
+  const startPt = subpaths.length ? subpaths[0][0] : null
 
   useEffect(() => {
     const path = pathRef.current, marker = markerRef.current
@@ -95,11 +96,10 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
         <text x={model.coreX} y={-cw / 2 - 2.2} textAnchor="middle" fontSize=".52" fontWeight="700" fill="#103f43" opacity=".7">LIFT</text>
         {/* lajur koridor menembus inti */}
         <rect x={model.coreX - model.spec.coreWidth / 2} y={-cw / 2} width={model.spec.coreWidth} height={cw} fill="#e8f3ef" />
-        {/* tangga: anak tangga naik ke arah koridor */}
+        {/* tangga */}
         <g>
           <rect x={st.flightX - st.flightW / 2} y={st.z0} width={st.flightW} height={st.z1 - st.z0} fill="#f8f8f2" stroke="#103f43" strokeOpacity=".35" strokeWidth=".06" />
           {Array.from({ length: st.steps - 1 }).map((_, i) => <line key={i} x1={st.flightX - st.flightW / 2} x2={st.flightX + st.flightW / 2} y1={st.z0 + (i + 1) * st.run} y2={st.z0 + (i + 1) * st.run} stroke="#103f43" strokeOpacity=".3" strokeWidth=".05" />)}
-          <path d={`M${st.flightX} ${st.z1 - 0.3} L${st.flightX} ${st.z0 + 0.35} M${st.flightX - 0.3} ${st.z0 + 0.7} L${st.flightX} ${st.z0 + 0.35} L${st.flightX + 0.3} ${st.z0 + 0.7}`} fill="none" stroke="#103f43" strokeOpacity=".55" strokeWidth=".09" strokeLinecap="round" strokeLinejoin="round" />
           <text x={model.coreX} y={st.z1 + 1.55} textAnchor="middle" fontSize=".46" fontWeight="700" fill="#103f43" opacity=".7">TANGGA</text>
         </g>
       </g>
@@ -133,6 +133,8 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
               </g>
             </>
           )}
+          {/* titik awal rute (Lt 2–4: puncak tangga) */}
+          {startPt && <circle cx={startPt[0]} cy={startPt[1]} r=".34" fill="#087f83" stroke="#fff" strokeWidth=".1" />}
           {endPt && <circle cx={endPt[0]} cy={endPt[1]} r=".38" fill="#e06a5f" stroke="#fff" strokeWidth=".1" />}
           <g ref={markerRef}><circle r=".7" fill="#087f83" opacity=".22" /><circle r=".36" fill="#fff" stroke="#087f83" strokeWidth=".14" /></g>
         </g>
