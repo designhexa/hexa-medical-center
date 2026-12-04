@@ -52,6 +52,8 @@ export function routeTo(model: LaidOutModel, toId: string, fromId: 'entrance' | 
   else start = [[from.cx, from.cz], [from.doorX, from.doorZ], [from.doorX, 0]]
   const startX = start[start.length - 1][0]
 
+  // tujuan lobi utama dari pintu masuk: langsung masuk tanpa memutar lewat koridor
+  if (!from && to.id === lobby.id) return [{ level: to.level, points: [entrancePt, [lobby.cx, lobby.cz]] }]
   if (startFloorLevel === to.level) {
     const t = inRoom(model, to)
     return [{ level: to.level, points: dedupe([...start, [t[0][0], 0], ...t.slice(1)]) }]

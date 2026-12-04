@@ -12,6 +12,8 @@ interface Props {
   hoveredRoomId?: string | null
   highlightIds?: string[]
   segment?: Segment
+  /** rute petunjuk saja (tanpa titik tujuan & marker bergerak) */
+  hint?: boolean
   /** animasikan marker bergerak sepanjang rute (key berubah → ulang) */
   animateKey?: string | number
   onSelectRoom?: (id: string) => void
@@ -20,7 +22,7 @@ interface Props {
 }
 
 /** Denah 2D SVG: alternatif statis yang ringan & aksesibel untuk 3D, juga dipakai Patient Journey. */
-export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highlightIds, segment, animateKey, onSelectRoom, onHoverRoom, className }: Props) {
+export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highlightIds, segment, hint, animateKey, onSelectRoom, onHoverRoom, className }: Props) {
   const { w, d } = model.spec.footprint
   const cw = model.spec.corridorWidth
   const st = stairGeom(model)
@@ -37,7 +39,8 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
   const subpaths = useMemo(() => {
     if (!segment) return [] as [number, number][][]
     const eps = 0.04
-    const rects: [number, number, number, number][] = floor.rooms.map((r) => [r.cx - r.w / 2 + eps, r.cx + r.w / 2 - eps, r.cz - r.d / 2 + eps, r.cz + r.d / 2 - eps])
+    // lobi utama tidak dipotong: rute dari pintu masuk terlihat menembus lobi
+    const rects: [number, number, number, number][] = floor.rooms.filter((r) => r.id !== model.spec.entranceRoomId).map((r) => [r.cx - r.w / 2 + eps, r.cx + r.w / 2 - eps, r.cz - r.d / 2 + eps, r.cz + r.d / 2 - eps])
     // hanya blok lift (utara koridor) yang memotong rute; area tangga tetap digambar agar rute terlihat berawal dari tangga
     rects.push([model.coreX - model.spec.coreWidth / 2 + eps, model.coreX + model.spec.coreWidth / 2 - eps, -d / 2, -cw / 2 - eps])
     const out: [number, number][][] = []
@@ -135,8 +138,8 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
           )}
           {/* titik awal rute (Lt 2–4: puncak tangga) */}
           {startPt && <circle cx={startPt[0]} cy={startPt[1]} r=".34" fill="#087f83" stroke="#fff" strokeWidth=".1" />}
-          {endPt && <circle cx={endPt[0]} cy={endPt[1]} r=".38" fill="#e06a5f" stroke="#fff" strokeWidth=".1" />}
-          <g ref={markerRef}><circle r=".7" fill="#087f83" opacity=".22" /><circle r=".36" fill="#fff" stroke="#087f83" strokeWidth=".14" /></g>
+          {endPt && !hint && <circle cx={endPt[0]} cy={endPt[1]} r=".38" fill="#e06a5f" stroke="#fff" strokeWidth=".1" />}
+          <g ref={markerRef} visibility={hint ? 'hidden' : undefined}><circle r=".7" fill="#087f83" opacity=".22" /><circle r=".36" fill="#fff" stroke="#087f83" strokeWidth=".14" /></g>
         </g>
       )}
     </svg>

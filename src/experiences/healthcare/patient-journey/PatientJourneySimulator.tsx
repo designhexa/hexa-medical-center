@@ -5,6 +5,7 @@ import { journeys } from '@/data/journeys'
 import { hospital } from '@/data/hospital'
 import { useJourney, type JourneyConfig } from '@/engine/journey'
 import { FloorPlan2D, routeTo, type Segment } from '@/engine/explorer'
+import { stairGeom } from '@/engine/explorer/layout'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utils/cn'
 import { useReducedMotion } from '@/engine/motion'
@@ -40,6 +41,13 @@ function Simulator({ config, compact }: { config: JourneyConfig; compact: boolea
   useEffect(() => { setViewLevel(dest?.level ?? room.level) }, [j.step.id, dest?.level, room.level])
   // hanya rute di lantai yang sedang dilihat; lantai lain tidak meminjam rute (mis. dari pintu masuk Lt 1)
   const seg = segs.find((s) => s.level === viewLevel)
+  // Lt 2–4 yang tidak dilalui tahap ini: tampilkan petunjuk titik awal dari tangga menuju koridor
+  const hint: Segment | undefined = useMemo(() => {
+    if (seg || viewLevel === 1) return undefined
+    const st = stairGeom(hospital)
+    const coreLeft = hospital.coreX - hospital.spec.coreWidth / 2
+    return { level: viewLevel, points: [[st.flightX, st.topZ], [st.flightX, 0], [coreLeft - 5, 0]] }
+  }, [seg, viewLevel])
   const levels = [...new Set(segs.map((s) => s.level))]
   const crossFloor = segs.length > 1
   const floorName = hospital.floors.find((f) => f.level === viewLevel)?.name
@@ -60,7 +68,7 @@ function Simulator({ config, compact }: { config: JourneyConfig; compact: boolea
           </div>
           <p className="text-xs font-semibold text-teal-deep/70">{floorName} · {room.name}</p>
         </div>
-        <FloorPlan2D model={hospital} level={viewLevel} highlightIds={[room.id]} selectedRoomId={room.level === viewLevel ? room.id : null} segment={seg} animateKey={`${j.step.id}-${viewLevel}`} className="aspect-[16/10] w-full" />
+        <FloorPlan2D model={hospital} level={viewLevel} highlightIds={[room.id]} selectedRoomId={room.level === viewLevel ? room.id : null} segment={seg ?? hint} hint={!seg && !!hint} animateKey={`${j.step.id}-${viewLevel}`} className="aspect-[16/10] w-full" />
         <AnimatePresence mode="wait">
           {crossFloor && (
             <motion.p key={j.step.id} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-3 flex items-center gap-2 rounded-xl bg-mint/80 px-4 py-2.5 text-sm text-teal-deep">

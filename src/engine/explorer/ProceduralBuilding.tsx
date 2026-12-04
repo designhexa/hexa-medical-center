@@ -5,7 +5,8 @@ import { HtmlOverlay as Html } from '@/engine/hotspot/HtmlOverlay'
 import * as THREE from 'three'
 import type { LaidOutFloor, LaidOutModel, LaidOutRoom, Segment } from './types'
 import { stairGeom } from './layout'
-import { Furniture, B, Tree, Pine, type Mats } from './Furniture'
+import { Furniture, B, Tree, Pine, Palm, Shrub, type Mats } from './Furniture'
+import { EntranceCanopy } from './EntranceCanopy'
 import { HotspotMarker } from '@/engine/hotspot/HotspotMarker'
 import { categoryMeta } from '@/data/hospital'
 
@@ -59,16 +60,12 @@ const polyLength = (pts: [number, number][]) => pts.reduce((a, pt, i) => (i ? a 
 
 function Entrance({ model }: { model: LaidOutModel }) {
   const lobby = model.roomById(model.spec.entranceRoomId)
-  const m = useMemo(() => ({ white: mk('#f6f6f1'), teal: mk('#087f83'), wood: mk('#8a6f55'), leaf: mk('#4a7d6c'), green: mk('#7fb08a'), path: mk('#e7e3d6') }), [])
   if (!lobby) return null
   const z = model.spec.footprint.d / 2
   return (
-    <group position={[lobby.doorX, 0, z]}>
-      <B p={[0, 0.02, 2.2]} s={[3, 0.05, 5]} m={m.path} />
-      <B p={[0, 3.0, 1.1]} s={[6, 0.14, 3.6]} m={m.white} />
-      <B p={[-2.7, 1.5, 2.6]} s={[0.14, 3, 0.14]} m={m.teal} />
-      <B p={[2.7, 1.5, 2.6]} s={[0.14, 3, 0.14]} m={m.teal} />
-      <Html position={[0, 3.55, 2.6]} center distanceFactor={14} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+    <group>
+      <EntranceCanopy position={[lobby.doorX, 0, z]} />
+      <Html position={[lobby.doorX, 4.5, z + 2.6]} center distanceFactor={14} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
         <div className="whitespace-nowrap rounded-full bg-teal-deep px-4 py-1.5 font-display text-sm font-extrabold tracking-[0.2em] text-white shadow-lg">HEXA · PINTU UTAMA</div>
       </Html>
     </group>
@@ -335,23 +332,49 @@ function RouteLayer({ pts, offset, len, total }: { pts: THREE.Vector3[]; offset:
 /** Dekorasi tanah: taman, pohon, jalur masuk. */
 export function Grounds({ model, discs = true }: { model: LaidOutModel; discs?: boolean }) {
   const { w, d } = model.spec.footprint
-  const m = useMemo(() => ({ wood: mk('#8a6f55'), leaf: mk('#4a7d6c'), green: mk('#7fb08a'), lawn: mk('#cfe3d3'), lawn2: mk('#b8d5c5') }), [])
-  const trees = useMemo(() => {
-    const a: { p: [number, number, number]; s: number; pine: boolean }[] = []
-    for (let i = 0; i < 26; i++) {
-      const ang = (i / 26) * Math.PI * 2 + 0.2
+  const lobby = model.roomById(model.spec.entranceRoomId)
+  const ex = lobby?.doorX ?? 0
+  const m = useMemo(() => {
+    const leafy = (c: string) => { const x = mk(c, { roughness: 0.9 }); x.flatShading = true; return x }
+    return {
+      wood: mk('#7a5a43', { roughness: 0.95 }), bark: mk('#a48a68', { roughness: 0.95 }),
+      leaf: leafy('#3f7a5e'), green: leafy('#5f9a72'), light: leafy('#8fbf86'),
+      pine: leafy('#2f6a55'), pine2: leafy('#4a8566'),
+      palm: leafy('#4f9165'), palm2: leafy('#79b07a'),
+      shrub: leafy('#4c8a63'), shrub2: leafy('#7bb37f'),
+    }
+  }, [])
+  const items = useMemo(() => {
+    const trees: { p: [number, number, number]; s: number; kind: 'tree' | 'pine' }[] = []
+    const n = 30
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * Math.PI * 2 + 0.2
       const rx = w / 2 + 5 + ((i * 37) % 7) * 0.55, rz = d / 2 + 4 + ((i * 53) % 5) * 0.6
       const x = Math.cos(ang) * rx, z = Math.sin(ang) * rz
-      if (z > d / 2 && Math.abs(x) < 6) continue
-      a.push({ p: [x, 0, z], s: 1.1 + ((i * 17) % 5) * 0.28, pine: i % 4 === 0 })
+      if (z > d / 2 && Math.abs(x - ex) < 7) continue // jalur masuk tetap lapang
+      trees.push({ p: [x, 0, z], s: 1.05 + ((i * 17) % 5) * 0.22, kind: i % 5 === 0 ? 'pine' : 'tree' })
     }
-    return a
-  }, [w, d])
+    // gerombol pohon di sudut belakang agar komposisi tidak terlalu seragam
+    for (const [x, z, sc] of [[-w / 2 - 2.5, -d / 2 - 2, 1.5], [-w / 2 - 1, -d / 2 - 4.2, 1.15], [w / 2 + 2.8, -d / 2 - 2.6, 1.35]] as const) trees.push({ p: [x, 0, z], s: sc, kind: 'tree' })
+    // palem mengapit jalur masuk
+    const palms: { p: [number, number, number]; s: number }[] = []
+    for (const side of [-1, 1]) for (const k of [0, 1, 2]) palms.push({ p: [ex + side * (6.3 + (k % 2) * 0.6), 0, d / 2 + 3.2 + k * 2.6], s: 1.25 + ((k + (side > 0 ? 1 : 0)) % 2) * 0.25 })
+    // semak di sepanjang kaki fasad depan (kecuali depan pintu masuk)
+    const shrubs: [number, number, number][] = []
+    for (let x = -w / 2 + 1; x <= w / 2 - 1; x += 1.6) if (Math.abs(x - ex) > 5.4) shrubs.push([x, 0, d / 2 + 0.8])
+    for (let z = -d / 2 + 1.2; z <= d / 2 - 1.2; z += 1.8) shrubs.push([-w / 2 - 0.8, 0, z])
+    return { trees, palms, shrubs }
+  }, [w, d, ex])
+  const Y = -0.33
   return (
     <group>
       {discs && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.34, 0]}><circleGeometry args={[Math.max(w, d) * 1.25, 64]} /><meshStandardMaterial color="#d9e8dd" roughness={1} /></mesh>}
       {discs && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.33, 0]}><circleGeometry args={[Math.max(w, d) * 0.78, 64]} /><meshStandardMaterial color="#e6efe6" roughness={1} /></mesh>}
-      {trees.map((t, i) => t.pine ? <Pine key={i} p={[t.p[0], -0.33, t.p[2]]} s={t.s} m={m.leaf} /> : <Tree key={i} p={[t.p[0], -0.33, t.p[2]]} s={t.s} m={m} />)}
+      {items.trees.map((t, i) => t.kind === 'pine'
+        ? <Pine key={`t${i}`} p={[t.p[0], Y, t.p[2]]} s={t.s} m={{ wood: m.wood, leaf: m.pine, green: m.pine2 }} shadow />
+        : <Tree key={`t${i}`} p={[t.p[0], Y, t.p[2]]} s={t.s} m={m} shadow />)}
+      {items.palms.map((t, i) => <Palm key={`p${i}`} p={[t.p[0], Y, t.p[2]]} s={t.s} m={{ wood: m.wood, bark: m.bark, leaf: m.palm, green: m.palm2 }} shadow />)}
+      {items.shrubs.map((p, i) => <Shrub key={`s${i}`} p={[p[0], Y, p[2]]} s={1.1} m={{ wood: m.wood, leaf: m.shrub, green: m.shrub2 }} />)}
     </group>
   )
 }
