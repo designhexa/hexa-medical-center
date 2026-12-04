@@ -6,7 +6,7 @@ import { OverlayCanvas } from '@/engine/hotspot/HtmlOverlay'
 import { CameraRig, type Goal } from '@/engine/explorer/CameraRig'
 import { HotspotMarker } from '@/engine/hotspot/HotspotMarker'
 import type { Hotspot } from '@/engine/hotspot'
-import { Scanner } from './MriScene'
+import { Scanner, TableTop } from './MriScene'
 
 export type EquipmentKind = 'mri' | 'ct' | 'usg' | 'xray' | 'lab'
 const mat = (c: string, o: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, ...o })
@@ -39,13 +39,11 @@ function Gantry({ ct }: { ct?: boolean }) {
 }
 function MriModel() {
   const t = useRef<THREE.Group>(null)
-  useFrame(({ clock }) => { if (t.current) t.current.position.z = 1.5 + Math.sin(clock.elapsedTime * 0.6) * 0.9 })
+  useFrame(({ clock }) => { if (t.current) t.current.position.z = -0.5 + Math.sin(clock.elapsedTime * 0.6) * 0.7 })
   return (
     <group scale={0.75}>
       <Scanner />
-      <group ref={t} position={[0, 0, 1.5]}>
-        <Bx p={[0, 0.95, 0]} s={[0.72, 0.1, 2.9]} m={M.white} /><Bx p={[0, 0.985, 0]} s={[0.5, 0.02, 2.5]} m={M.teal} /><Bx p={[0, 0.5, 0.9]} s={[0.5, 0.9, 0.5]} m={M.dark} />
-      </group>
+      <group ref={t}><TableTop /></group>
     </group>
   )
 }

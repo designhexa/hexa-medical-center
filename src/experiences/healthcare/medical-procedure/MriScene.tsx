@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { OrbitControls, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { OverlayCanvas } from '@/engine/hotspot/HtmlOverlay'
 import { CameraRig, type Goal } from '@/engine/explorer/CameraRig'
@@ -23,34 +23,35 @@ const M = {
 }
 const box = new THREE.BoxGeometry(1, 1, 1)
 
-export function Scanner() {
-  const geo = useMemo(() => {
-    const w = 3.1, h = 3.0, r = 0.35
-    const s = new THREE.Shape()
-    s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r)
-    s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s.lineTo(-w / 2 + r, h / 2)
-    s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2)
-    const hole = new THREE.Path(); hole.absarc(0, 0, 0.66, 0, Math.PI * 2, true); s.holes.push(hole)
-    const g = new THREE.ExtrudeGeometry(s, { depth: 1.8, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3, curveSegments: 40 })
-    g.translate(0, 0, -0.9)
-    return g
-  }, [])
-  return (
-    <group position={[0, 1.6, 0]}>
-      <mesh geometry={geo} material={M.shell} />
-      <mesh rotation={[Math.PI / 2, 0, 0]} material={M.shell}><cylinderGeometry args={[0.66, 0.66, 1.9, 48, 1, true]} /></mesh>
-      <mesh position={[0, 0, 0.95]} material={M.teal}><torusGeometry args={[0.7, 0.035, 12, 64]} /></mesh>
-      <mesh position={[0, 1.3, 0.93]} material={M.teal} scale={[0.8, 0.08, 0.02]} geometry={box} />
-      <mesh position={[0, -1.52, 0]} material={M.dark} scale={[2.9, 0.12, 1.7]} geometry={box} />
-    </group>
-  )
+/** Model MRI dari Blender (blender/mri-scanner.blend). Node: `gantry`, `table-base` (diam), `table` (meja geser, posisi istirahat z=1.9). */
+export const MRI_GLB = `${import.meta.env.BASE_URL}models/mri-scanner.glb`
+function useMriNode(name: string) {
+  const { scene } = useGLTF(MRI_GLB)
+  return useMemo(() => {
+    const n = scene.getObjectByName(name)?.clone(true) ?? new THREE.Group()
+    n.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } })
+    return n
+  }, [scene, name])
 }
+/** Gantry + pedestal meja (keduanya diam). */
+export function Scanner() {
+  const gantry = useMriNode('gantry')
+  const base = useMriNode('table-base')
+  return <group><primitive object={gantry} /><primitive object={base} /></group>
+}
+/** Papan meja geser. Dimodelkan pada posisi istirahat; geser dengan mengubah position.z grup induk (0 = di luar, negatif = masuk bore). */
+export function TableTop() {
+  const top = useMriNode('table')
+  return <primitive object={top} />
+}
+useGLTF.preload(MRI_GLB)
+
 function Patient({ visible }: { visible: boolean }) {
   return (
     <group visible={visible} position={[0, 0.2, -0.35]}>
-      <mesh material={M.gown} position={[0, 0, 0.35]} rotation={[Math.PI / 2, 0, 0]}><capsuleGeometry args={[0.2, 0.7, 6, 14]} /></mesh>
-      <mesh material={M.gown} position={[-0.1, -0.02, 1.15]} rotation={[Math.PI / 2, 0, 0]}><capsuleGeometry args={[0.075, 0.85, 6, 10]} /></mesh>
-      <mesh material={M.gown} position={[0.1, -0.02, 1.15]} rotation={[Math.PI / 2, 0, 0]}><capsuleGeometry args={[0.075, 0.85, 6, 10]} /></mesh>
+      <mesh material={M.gown} position={[0, -0.07, 0.35]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 1, 0.65]}><capsuleGeometry args={[0.2, 0.7, 6, 14]} /></mesh>
+      <mesh material={M.gown} position={[-0.1, -0.11, 1.15]} rotation={[Math.PI / 2, 0, 0]}><capsuleGeometry args={[0.075, 0.85, 6, 10]} /></mesh>
+      <mesh material={M.gown} position={[0.1, -0.11, 1.15]} rotation={[Math.PI / 2, 0, 0]}><capsuleGeometry args={[0.075, 0.85, 6, 10]} /></mesh>
       <mesh material={M.skin} position={[0, 0.03, -0.38]}><sphereGeometry args={[0.17, 20, 16]} /></mesh>
       <mesh material={M.teal} position={[0, 0.06, -0.4]} scale={[1.02, 1.02, 1.02]}><sphereGeometry args={[0.18, 20, 16, 0, Math.PI * 2, 0, 0.7]} /></mesh>
     </group>
@@ -65,7 +66,7 @@ function Room({ stepRef }: { stepRef: React.MutableRefObject<MriStep> }) {
   useFrame(({ clock }, dt) => {
     const s = stepRef.current
     cur.current += (s.table - cur.current) * (1 - Math.exp(-dt * 1.6))
-    if (table.current) table.current.position.z = 1.9 - cur.current * 2.5
+    if (table.current) table.current.position.z = -cur.current * 2.5
     if (patient.current) patient.current.visible = s.patient
     const t = clock.elapsedTime
     rings.current.forEach((m, i) => { if (!m) return; m.visible = !!s.scan; const ph = (t * 0.7 + i / 3) % 1; m.position.z = -0.8 + ph * 1.6; m.scale.setScalar(1 + Math.sin(ph * Math.PI) * 0.12); (m.material as THREE.MeshBasicMaterial).opacity = Math.sin(ph * Math.PI) * 0.7 })
@@ -87,15 +88,12 @@ function Room({ stepRef }: { stepRef: React.MutableRefObject<MriStep> }) {
       <mesh position={[3.9, 1.0, -1.5]} material={M.dark} scale={[0.1, 0.5, 0.9]} geometry={box} rotation={[0, 0, 0.1]} />
       <Scanner />
       {/* ring scan terhubung ke posisi scanner */}
-      <group position={[0, 1.6, 0]}>{[0, 1, 2].map((i) => <mesh key={i} ref={(m) => { if (m) rings.current[i] = m }} material={M.glow.clone()} visible={false}><torusGeometry args={[0.55, 0.012, 8, 64]} /></mesh>)}</group>
-      {/* meja */}
-      <group ref={table} position={[0, 0, 1.9]}>
-        <mesh position={[0, 0.95, 0]} material={M.white} scale={[0.72, 0.1, 2.9]} geometry={box} />
-        <mesh position={[0, 0.985, 0]} material={M.teal} scale={[0.5, 0.02, 2.5]} geometry={box} />
-        <mesh position={[0, 0.5, 0.8]} material={M.dark} scale={[0.5, 0.9, 0.6]} geometry={box} />
-        <group ref={patient} position={[0, 0.8, 0]}><Patient visible /></group>
+      <group position={[0, 1.6, 0]}>{[0, 1, 2].map((i) => <mesh key={i} ref={(m) => { if (m) rings.current[i] = m }} material={M.glow.clone()} visible={false}><torusGeometry args={[0.68, 0.012, 8, 64]} /></mesh>)}</group>
+      {/* meja: hanya papan yang bergeser; pedestal ikut Scanner dan diam */}
+      <group ref={table}>
+        <TableTop />
+        <group ref={patient} position={[0, 1.02, 1.9]}><Patient visible /></group>
       </group>
-      <mesh position={[0, 0.5, 0.8]} material={M.dark} scale={[0.5, 0.9, 0.5]} geometry={box} visible={false} />
     </group>
   )
 }
