@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef } from 'react'
 import { animate } from 'framer-motion'
 import type { LaidOutModel, Segment } from './types'
+import { stairGeom } from './layout'
 import { categoryMeta } from '@/data/hospital'
 import { useReducedMotion } from '@/engine/motion'
 
@@ -22,6 +23,7 @@ interface Props {
 export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highlightIds, segment, animateKey, onSelectRoom, onHoverRoom, className }: Props) {
   const { w, d } = model.spec.footprint
   const cw = model.spec.corridorWidth
+  const st = stairGeom(model)
   const pad = 3.2
   const floor = model.floors.find((f) => f.level === level)!
   const reduced = useReducedMotion()
@@ -29,14 +31,15 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
   const markerRef = useRef<SVGGElement>(null)
   const maskId = useId().replace(/:/g, '')
   /**
-   * Rute dipotong di garis luar ruangan & inti lift: bagian yang berada di DALAM kotak (asal, tujuan, lobi yang dilalui,
+   * Rute dipotong di garis luar ruangan & blok lift: bagian yang berada di DALAM kotak (asal, tujuan, lobi yang dilalui,
    * lift) tidak digambar, sehingga garis hanya menyentuh outline dan tidak membelah teks label.
    */
   const subpaths = useMemo(() => {
     if (!segment) return [] as [number, number][][]
     const eps = 0.04
     const rects: [number, number, number, number][] = floor.rooms.map((r) => [r.cx - r.w / 2 + eps, r.cx + r.w / 2 - eps, r.cz - r.d / 2 + eps, r.cz + r.d / 2 - eps])
-    rects.push([model.coreX - model.spec.coreWidth / 2 + eps, model.coreX + model.spec.coreWidth / 2 - eps, -d / 2, d / 2])
+    // hanya blok lift (utara koridor) yang memotong rute; area tangga tetap digambar agar rute terlihat berawal dari tangga
+    rects.push([model.coreX - model.spec.coreWidth / 2 + eps, model.coreX + model.spec.coreWidth / 2 - eps, -d / 2, -cw / 2 - eps])
     const out: [number, number][][] = []
     const P = segment.points
     for (let i = 1; i < P.length; i++) {
@@ -65,7 +68,7 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
       }
     }
     return out
-  }, [segment, floor, model, d])
+  }, [segment, floor, model, d, cw])
   const dStr = useMemo(() => subpaths.map((sp) => 'M' + sp.map((p) => `${p[0]} ${p[1]}`).join(' L')).join(' '), [subpaths])
   const endPt = subpaths.length ? subpaths[subpaths.length - 1][subpaths[subpaths.length - 1].length - 1] : null
 
@@ -87,8 +90,18 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
       <rect x={-w / 2} y={-cw / 2} width={w - model.spec.coreWidth} height={cw} fill="#e8f3ef" />
       <g>
         <rect x={model.coreX - model.spec.coreWidth / 2} y={-d / 2} width={model.spec.coreWidth} height={d} fill="#dfeae5" />
-        <text x={model.coreX} y={-0.2} textAnchor="middle" fontSize=".52" fontWeight="700" fill="#103f43" opacity=".7">LIFT &amp;</text>
-        <text x={model.coreX} y={0.45} textAnchor="middle" fontSize=".52" fontWeight="700" fill="#103f43" opacity=".7">TANGGA</text>
+        {/* lift di utara koridor */}
+        <rect x={model.coreX - model.spec.coreWidth / 2 + 0.1} y={-d / 2 + 0.1} width={model.spec.coreWidth - 0.2} height={d / 2 - cw / 2 - 0.2} fill="#cfdcd6" />
+        <text x={model.coreX} y={-cw / 2 - 2.2} textAnchor="middle" fontSize=".52" fontWeight="700" fill="#103f43" opacity=".7">LIFT</text>
+        {/* lajur koridor menembus inti */}
+        <rect x={model.coreX - model.spec.coreWidth / 2} y={-cw / 2} width={model.spec.coreWidth} height={cw} fill="#e8f3ef" />
+        {/* tangga: anak tangga naik ke arah koridor */}
+        <g>
+          <rect x={st.flightX - st.flightW / 2} y={st.z0} width={st.flightW} height={st.z1 - st.z0} fill="#f8f8f2" stroke="#103f43" strokeOpacity=".35" strokeWidth=".06" />
+          {Array.from({ length: st.steps - 1 }).map((_, i) => <line key={i} x1={st.flightX - st.flightW / 2} x2={st.flightX + st.flightW / 2} y1={st.z0 + (i + 1) * st.run} y2={st.z0 + (i + 1) * st.run} stroke="#103f43" strokeOpacity=".3" strokeWidth=".05" />)}
+          <path d={`M${st.flightX} ${st.z1 - 0.3} L${st.flightX} ${st.z0 + 0.35} M${st.flightX - 0.3} ${st.z0 + 0.7} L${st.flightX} ${st.z0 + 0.35} L${st.flightX + 0.3} ${st.z0 + 0.7}`} fill="none" stroke="#103f43" strokeOpacity=".55" strokeWidth=".09" strokeLinecap="round" strokeLinejoin="round" />
+          <text x={model.coreX} y={st.z1 + 1.55} textAnchor="middle" fontSize=".46" fontWeight="700" fill="#103f43" opacity=".7">TANGGA</text>
+        </g>
       </g>
       {floor.rooms.map((r) => {
         const sel = selectedRoomId === r.id, hov = hoveredRoomId === r.id, hl = highlightIds?.includes(r.id)
