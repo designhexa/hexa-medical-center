@@ -56,12 +56,12 @@ export function routeTo(model: LaidOutModel, toId: string, fromId: 'entrance' | 
     const t = inRoom(model, to)
     return [{ level: to.level, points: dedupe([...start, [t[0][0], 0], ...t.slice(1)]) }]
   }
-  // perpindahan lantai lewat area tangga di sisi selatan inti vertikal
+  // perpindahan lantai lewat tangga di ujung timur (kanan) gedung
   const st = stairGeom(model)
-  // naik: lewat lajur samping tangga menuju kaki tangga
-  const upFrom: [number, number][] = [[st.laneX, 0], [st.laneX, st.z0 - 0.45], [st.flightX, st.z0 - 0.45]]
-  // tiba: dari bordes di ujung atas tangga, kembali lewat lajur samping ke koridor
-  const arrive: [number, number][] = [[st.flightX, st.landingZ], [st.laneX, st.landingZ], [st.laneX, 0]]
+  // naik: dari koridor lewat lajur samping tangga menuju kaki tangga
+  const upFrom: [number, number][] = [[st.laneX, 0], [st.laneX, st.footZ], [st.flightX, st.footZ]]
+  // tiba: ujung atas tangga bersebelahan dengan koridor — langsung masuk koridor dari sisi kanan
+  const arrive: [number, number][] = [[st.flightX, st.topZ], [st.flightX, 0]]
   return [
     { level: startFloorLevel, points: dedupe([...start, ...upFrom]) },
     { level: to.level, points: dedupe([...arrive, [to.doorX, 0], [to.doorX, to.doorZ], [to.cx, to.cz]]) },
@@ -69,8 +69,9 @@ export function routeTo(model: LaidOutModel, toId: string, fromId: 'entrance' | 
 }
 
 /**
- * Tata letak tangga di sisi selatan inti vertikal: satu lajur tangga di sisi timur (naik ke arah +z)
- * dan lajur jalan di sisi barat. Dipakai bersama oleh model 3D dan perhitungan rute.
+ * Tata letak tangga di inti vertikal ujung timur: satu lajur tangga di sisi timur yang naik ke arah
+ * koridor (−z), sehingga ujung atasnya langsung bertemu koridor lantai berikutnya; lajur jalan di
+ * sisi barat menuju kaki tangga. Dipakai bersama oleh model 3D dan perhitungan rute.
  */
 export function stairGeom(model: LaidOutModel) {
   const { coreWidth: W, corridorWidth: cw } = model.spec
@@ -80,7 +81,7 @@ export function stairGeom(model: LaidOutModel) {
   const laneX = (core - W / 2 + (flightX - flightW / 2)) / 2
   const z0 = cw / 2 + 1.0
   const z1 = z0 + steps * run
-  return { flightW, run, steps, flightX, laneX, z0, z1, landingZ: z1 + 0.75 }
+  return { flightW, run, steps, flightX, laneX, z0, z1, footZ: z1 + 0.45, topZ: z0 - 0.4 }
 }
 
 function dedupe(pts: [number, number][]): [number, number][] {

@@ -154,9 +154,10 @@ function Floor({ floor, model, explodeRef, isolatedFloor, isolationMode, transpa
         <B p={[0, Hw / 2, -(spec.corridorWidth / 2 + liftD / 2)]} s={[spec.coreWidth - 0.2, Hw, liftD]} m={mats.core} />
         <B p={[0, 1.1, -spec.corridorWidth / 2 - 0.01]} s={[1.6, 2.2, 0.05]} m={mats.steel} />
         <B p={[0, 0.013, 0]} s={[spec.coreWidth - 0.2, 0.02, spec.corridorWidth]} m={mats.corridor} />
-        {/* tangga naik ke arah selatan; lajur barat dibiarkan terbuka sebagai jalan */}
-        {Array.from({ length: st.steps }).map((_, i) => <B key={i} p={[st.flightX - model.coreX, ((i + 1) * riser) / 2, st.z0 + i * st.run + st.run / 2]} s={[st.flightW, (i + 1) * riser, st.run]} m={mats.white} />)}
-        <B p={[st.flightX - model.coreX - st.flightW / 2 - 0.03, Hw / 2, (st.z0 + st.z1) / 2]} s={[0.05, Hw, st.z1 - st.z0]} m={mats.wall} />
+        {/* tangga naik ke arah koridor (utara): ujung atasnya bertemu koridor lantai berikutnya; lajur barat terbuka sebagai jalan */}
+        {Array.from({ length: st.steps }).map((_, i) => <B key={i} p={[st.flightX - model.coreX, ((i + 1) * riser) / 2, st.z1 - i * st.run - st.run / 2]} s={[st.flightW, (i + 1) * riser, st.run]} m={mats.white} />)}
+        {/* pagar rendah di sisi barat tangga agar rute & anak tangga tetap terlihat */}
+        <B p={[st.flightX - model.coreX - st.flightW / 2 - 0.03, 0.55, (st.z0 + st.z1) / 2]} s={[0.05, 1.1, st.z1 - st.z0]} m={mats.wall} />
       </group>
 
       {/* ruangan */}
