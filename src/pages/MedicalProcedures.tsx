@@ -6,13 +6,13 @@ import { Icon } from '@/components/shared/icons'
 import { Badge } from '@/components/ui/badge'
 import { Reveal } from '@/engine/motion'
 import { usePageMeta } from '@/hooks/usePageMeta'
-/** Gambar sampul kartu: render model 3D alat (public/images/teknologi) dan foto MCU dari halaman fasilitas. */
+/** Gambar sampul kartu (4:3): foto ruang alat di public/images/teknologi dan foto MCU dari halaman fasilitas. */
 const COVER: Record<string, string> = {
-  mri: '/images/teknologi/mri.webp',
-  ct: '/images/teknologi/ct.webp',
-  usg: '/images/teknologi/usg.webp',
-  lab: '/images/teknologi/lab.webp',
-  xray: '/images/teknologi/xray.webp',
+  mri: '/images/teknologi/ruang-mri.webp',
+  ct: '/images/teknologi/ruang-ct.webp',
+  usg: '/images/teknologi/ruang-usg.webp',
+  lab: '/images/teknologi/ruang-lab.webp',
+  xray: '/images/teknologi/ruang-xray.webp',
   mcu: '/images/fasilitas/medical-checkup-center.webp',
 }
 
@@ -24,8 +24,8 @@ export default function MedicalProcedures() {
       <div className="container-x py-14 md:py-20"><ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {procedures.all.map((p, i) => (
           <li key={p.id}><Reveal delay={(i % 3) * 0.08} className="h-full"><Link to={p.id === 'mcu' ? '/medical-checkup' : `/medical-procedures/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal/10 bg-white shadow-[var(--shadow-soft)] transition-transform duration-500 hover:-translate-y-1">
-            <div className="relative aspect-[16/10] overflow-hidden bg-mint">
-              <img src={COVER[p.id] ?? '/images/teknologi/mri.webp'} alt="" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <div className="relative aspect-[4/3] overflow-hidden bg-mint">
+              <img src={COVER[p.id] ?? '/images/teknologi/ruang-mri.webp'} alt="" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
               <span className="absolute right-4 top-4">{p.status === 'ready' ? <Badge tone="dark">Interaktif 3D</Badge> : p.id === 'mcu' ? <Badge tone="dark">Lihat paket</Badge> : <Badge tone="outline">Segera hadir</Badge>}</span>
             </div>
             <div className="relative flex flex-1 flex-col px-7 pb-7 pt-9">
