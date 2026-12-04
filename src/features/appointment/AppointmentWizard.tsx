@@ -12,7 +12,7 @@ import { Portrait } from '@/components/shared/Portrait'
 import { cn } from '@/utils/cn'
 import { useReducedMotion } from '@/engine/motion'
 
-const STEPS = ['Layanan', 'Dokter', 'Tanggal', 'Jadwal', 'Data demo', 'Konfirmasi']
+const STEPS = ['Layanan', 'Dokter', 'Tanggal', 'Jadwal', 'Data pasien', 'Konfirmasi']
 const fmtDate = (d: Date) => d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 const key = (d: Date) => d.toISOString().slice(0, 10)
 
@@ -36,10 +36,10 @@ export function AppointmentWizard() {
   const doctor = doctors.byId(doc)
   const days = useMemo(() => Array.from({ length: 21 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i + 1); return d }), [])
   const errors = {
-    name: form.name.trim().length < 2 ? 'Masukkan nama minimal 2 karakter (boleh nama panggilan).' : '',
-    phone: !/^[0-9+\s-]{8,16}$/.test(form.phone.trim()) ? 'Masukkan nomor contoh 8–16 digit.' : '',
+    name: form.name.trim().length < 2 ? 'Masukkan nama lengkap pasien.' : '',
+    phone: !/^[0-9+\s-]{8,16}$/.test(form.phone.trim()) ? 'Masukkan nomor telepon 8–16 digit.' : '',
     email: form.email && !/^\S+@\S+\.\S+$/.test(form.email) ? 'Format email belum benar.' : '',
-    agree: !form.agree ? 'Centang untuk menyatakan memahami bahwa ini adalah simulasi.' : '',
+    agree: !form.agree ? 'Centang untuk menyetujui ketentuan reservasi.' : '',
   }
   const formOk = !errors.name && !errors.phone && !errors.email && !errors.agree
   const can = [!!svc, !!doc, !!date, !!time, formOk, true][step]
@@ -48,7 +48,7 @@ export function AppointmentWizard() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <div role="alert" className="mb-6 flex gap-3 rounded-2xl border border-alert/20 bg-alert-soft p-4 text-sm text-[#7a1f19]"><TriangleAlert size={18} className="mt-0.5 shrink-0" aria-hidden /><p><strong>Ini hanya simulasi.</strong> Reservasi tidak menghasilkan janji temu medis yang sebenarnya, data tidak dikirim ke mana pun, dan jangan memasukkan NIK, nomor BPJS, rekam medis, atau informasi kesehatan nyata. Untuk keadaan darurat hubungi IGD.</p></div>
+      <div role="alert" className="mb-6 flex gap-3 rounded-2xl border border-alert/20 bg-alert-soft p-4 text-sm text-[#7a1f19]"><TriangleAlert size={18} className="mt-0.5 shrink-0" aria-hidden /><p><strong>Kondisi darurat?</strong> Jangan menunggu jadwal. Hubungi 119 atau datang langsung ke IGD HEXA Medical Center yang siaga 24 jam.</p></div>
 
       <ol className="mb-8 flex items-center gap-1 overflow-x-auto pb-2" aria-label="Langkah reservasi">
         {STEPS.map((s, i) => (
@@ -71,7 +71,7 @@ export function AppointmentWizard() {
               {pkg && <p className="mt-4 rounded-xl bg-mint/70 p-3 text-sm text-teal-deep">Paket terpilih dari Package Builder: <strong>{pkg.name}</strong></p>}
             </>}
             {step === 1 && <>
-              <h2 className="display-md mb-1 text-teal-deep">Pilih dokter</h2><p className="mb-6 text-ink/60">Dokter untuk layanan {service?.name}. Seluruh data fiktif.</p>
+              <h2 className="display-md mb-1 text-teal-deep">Pilih dokter</h2><p className="mb-6 text-ink/60">Dokter untuk layanan {service?.name}.</p>
               <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Dokter">
                 {docList.map((d) => <button key={d.id} role="radio" aria-checked={doc === d.id} onClick={() => { setDoc(d.id); setDate(''); setTime('') }} className={cn('flex items-center gap-4 rounded-2xl border p-3 text-left transition', doc === d.id ? 'border-teal bg-mint' : 'border-teal/10 hover:bg-mint/50')}><Portrait id={d.id} name={d.name} tone={d.tone} className="h-16 w-16 shrink-0 rounded-xl" /><span><span className="block font-display font-bold text-teal-deep">{d.name}, {d.title}</span><span className="text-xs text-ink/60">{d.days.join(', ')} · {d.hours}</span></span></button>)}
               </div>
@@ -86,33 +86,33 @@ export function AppointmentWizard() {
               </div>
             </>}
             {step === 3 && <>
-              <h2 className="display-md mb-1 text-teal-deep">Pilih jadwal</h2><p className="mb-6 text-ink/60">Jam demonstrasi untuk {date && fmtDate(new Date(date + 'T12:00:00'))}.</p>
+              <h2 className="display-md mb-1 text-teal-deep">Pilih jadwal</h2><p className="mb-6 text-ink/60">Jam praktik tersedia untuk {date && fmtDate(new Date(date + 'T12:00:00'))}.</p>
               <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Jam">
                 {doctor?.slotsDemo.map((t) => <button key={t} role="radio" aria-checked={time === t} onClick={() => setTime(t)} className={cn('rounded-full border px-6 py-3 font-display font-semibold transition', time === t ? 'border-teal bg-teal-deep text-white' : 'border-teal/15 text-teal-deep hover:bg-mint')}>{t}</button>)}
               </div>
             </>}
             {step === 4 && <>
-              <h2 className="display-md mb-1 text-teal-deep">Informasi demonstrasi</h2><p className="mb-6 text-ink/60">Gunakan data contoh. Jangan masukkan data pribadi sensitif.</p>
+              <h2 className="display-md mb-1 text-teal-deep">Data pasien</h2><p className="mb-6 text-ink/60">Kami akan menghubungi nomor ini untuk konfirmasi jadwal.</p>
               <div className="grid gap-5 sm:grid-cols-2">
-                <Field label="Nama (contoh)" error={touched && errors.name}><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="off" className="input" placeholder="mis. Budi Contoh" /></Field>
-                <Field label="Nomor telepon (contoh)" error={touched && errors.phone}><input value={form.phone} inputMode="tel" onChange={(e) => setForm({ ...form, phone: e.target.value })} autoComplete="off" className="input" placeholder="mis. 0812 0000 0000" /></Field>
-                <Field label="Email (opsional)" error={touched && errors.email}><input value={form.email} type="email" onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="off" className="input" placeholder="contoh@example.com" /></Field>
+                <Field label="Nama lengkap" error={touched && errors.name}><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="off" className="input" placeholder="Sesuai kartu identitas" /></Field>
+                <Field label="Nomor telepon / WhatsApp" error={touched && errors.phone}><input value={form.phone} inputMode="tel" onChange={(e) => setForm({ ...form, phone: e.target.value })} autoComplete="off" className="input" placeholder="mis. 0812 0000 0000" /></Field>
+                <Field label="Email (opsional)" error={touched && errors.email}><input value={form.email} type="email" onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="off" className="input" placeholder="nama@email.com" /></Field>
               </div>
-              <label className="mt-6 flex items-start gap-3 text-sm"><input type="checkbox" checked={form.agree} onChange={(e) => setForm({ ...form, agree: e.target.checked })} className="mt-1 h-4 w-4 accent-[#087f83]" /><span>Saya memahami bahwa ini simulasi dan tidak membuat janji temu medis yang nyata.{touched && errors.agree && <span role="alert" className="mt-1 block text-alert">{errors.agree}</span>}</span></label>
+              <label className="mt-6 flex items-start gap-3 text-sm"><input type="checkbox" checked={form.agree} onChange={(e) => setForm({ ...form, agree: e.target.checked })} className="mt-1 h-4 w-4 accent-[#087f83]" /><span>Saya menyetujui ketentuan reservasi dan bersedia dihubungi untuk konfirmasi jadwal.{touched && errors.agree && <span role="alert" className="mt-1 block text-alert">{errors.agree}</span>}</span></label>
             </>}
             {step === 5 && <>
-              <div className="mb-6 flex items-center gap-4"><span className="grid h-14 w-14 place-items-center rounded-full bg-teal text-white"><CalendarCheck /></span><div><h2 className="display-md text-teal-deep">Simulasi reservasi selesai</h2><p className="text-ink/60">Kode simulasi: <strong className="font-mono text-teal-deep">{code}</strong></p></div></div>
+              <div className="mb-6 flex items-center gap-4"><span className="grid h-14 w-14 place-items-center rounded-full bg-teal text-white"><CalendarCheck /></span><div><h2 className="display-md text-teal-deep">Permintaan janji temu diterima</h2><p className="text-ink/60">Kode reservasi: <strong className="font-mono text-teal-deep">{code}</strong></p></div></div>
               <dl className="divide-y divide-teal/10 rounded-2xl border border-teal/10 text-sm">
                 {[['Layanan', service?.name], ['Dokter', doctor && `${doctor.name}, ${doctor.title}`], ['Lokasi', doctor?.room], ['Tanggal', date && fmtDate(new Date(date + 'T12:00:00'))], ['Jam', time], ['Nama', form.name], ['Telepon', form.phone], pkg ? ['Paket check-up', pkg.name] : null].filter(Boolean).map((r) => <div key={(r as string[])[0]} className="flex justify-between gap-4 p-3.5"><dt className="text-ink/55">{(r as string[])[0]}</dt><dd className="text-right font-semibold text-teal-deep">{(r as string[])[1]}</dd></div>)}
               </dl>
-              <p className="mt-4 rounded-xl bg-alert-soft p-3 text-sm text-[#7a1f19]">Ini bukan janji temu sebenarnya dan tidak ada data yang dikirim. Untuk membuat janji nyata, hubungi rumah sakit melalui <Link className="underline" to="/contact">halaman Kontak</Link>.</p>
+              <p className="mt-4 rounded-xl bg-mint/70 p-3 text-sm text-teal-deep">Tim kami akan menghubungi Anda untuk konfirmasi jadwal. Mohon datang 30 menit lebih awal dan bawa kartu identitas. Pertanyaan? Lihat <Link className="underline" to="/contact">halaman Kontak</Link>.</p>
             </>}
           </motion.div>
         </AnimatePresence>
 
         <div className="mt-8 flex items-center justify-between border-t border-teal/10 pt-6">
-          {step === 5 ? <Button variant="ghost" onClick={reset}><RotateCcw size={16} /> Mulai simulasi baru</Button> : <Button variant="ghost" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}><ArrowLeft size={16} /> Kembali</Button>}
-          {step < 5 && <Button onClick={next} disabled={!can && step !== 4}>{step === 4 ? 'Konfirmasi simulasi' : 'Lanjut'} <ArrowRight size={16} /></Button>}
+          {step === 5 ? <Button variant="ghost" onClick={reset}><RotateCcw size={16} /> Buat janji baru</Button> : <Button variant="ghost" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}><ArrowLeft size={16} /> Kembali</Button>}
+          {step < 5 && <Button onClick={next} disabled={!can && step !== 4}>{step === 4 ? 'Kirim permintaan' : 'Lanjut'} <ArrowRight size={16} /></Button>}
         </div>
       </div>
       <style>{`.input{height:3rem;width:100%;border-radius:9999px;background:#f1f6f3;padding:0 1.1rem;outline:none;border:1px solid rgba(16,63,67,.1)}.input:focus{border-color:#087f83;box-shadow:0 0 0 3px rgba(8,127,131,.2)}`}</style>

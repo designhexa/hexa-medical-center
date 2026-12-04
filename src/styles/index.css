@@ -31,17 +31,17 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
-h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.08; text-wrap: balance; }
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.16; text-wrap: balance; }
 p { text-wrap: pretty; }
 ::selection { background: var(--color-sage); color: var(--color-teal-deep); }
 
 :focus-visible { outline: 3px solid var(--color-teal); outline-offset: 3px; border-radius: 6px; }
 .on-dark :focus-visible { outline-color: var(--color-sage); }
 
-.display-xl { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 7.2vw, 6.4rem); line-height: 0.98; letter-spacing: -0.045em; }
-.display-hero { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.3rem, 5.4vw, 5rem); line-height: 1; letter-spacing: -0.04em; }
-.display-lg { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.1rem, 4.8vw, 4.1rem); line-height: 1.02; letter-spacing: -0.035em; }
-.display-md { font-family: var(--font-display); font-weight: 650; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.1; letter-spacing: -0.025em; }
+.display-xl { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 7.2vw, 6.4rem); line-height: 1.1; letter-spacing: -0.045em; }
+.display-hero { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.3rem, 5.4vw, 5rem); line-height: 1.12; letter-spacing: -0.04em; }
+.display-lg { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.1rem, 4.8vw, 4.1rem); line-height: 1.14; letter-spacing: -0.035em; }
+.display-md { font-family: var(--font-display); font-weight: 650; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.2; letter-spacing: -0.025em; }
 .eyebrow { font-family: var(--font-display); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-teal); }
 .on-dark .eyebrow { color: var(--color-sage); }
 

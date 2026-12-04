@@ -26,7 +26,7 @@ export function PackageBuilder() {
             <span className={cn('eyebrow', pid === p.id && '!text-sage')}>{p.audience}</span>
             <span className="mt-2 font-display text-lg font-bold leading-tight">{p.name}</span>
             <span className={cn('mt-2 text-sm', pid === p.id ? 'text-white/70' : 'text-ink/60')}>{p.tagline}</span>
-            <span className="mt-auto pt-4 font-display font-bold">{rupiah(price(p.items))}<span className={cn('block text-[11px] font-normal', pid === p.id ? 'text-white/60' : 'text-ink/50')}>{p.items.length} pemeriksaan · harga demo</span></span>
+            <span className="mt-auto pt-4 font-display font-bold">{rupiah(price(p.items))}<span className={cn('block text-[11px] font-normal', pid === p.id ? 'text-white/60' : 'text-ink/50')}>{p.items.length} pemeriksaan</span></span>
           </button>
         ))}
       </div>
@@ -50,9 +50,9 @@ export function PackageBuilder() {
           <h3 className="mt-2 font-display text-2xl font-bold">{pkg.name}</h3>
           <p className="mt-4 text-sm text-white/70">{custom.size} pemeriksaan dipilih</p>
           <p className="mt-1 font-display text-4xl font-extrabold">{rupiah(total)}</p>
-          <p className="text-xs text-white/60">Estimasi harga demonstrasi</p>
+          <p className="text-xs text-white/60">Estimasi harga</p>
           <ul className="mt-5 max-h-52 space-y-1 overflow-y-auto pr-1 text-sm text-white/80">{[...custom].map((id) => <li key={id} className="flex gap-2"><Check size={14} className="mt-1 shrink-0 text-sage" aria-hidden />{checkupItems.find((i) => i.id === id)?.name}</li>)}</ul>
-          <LinkButton to={`/appointment?service=medical-checkup&package=${pkg.id}`} variant="light" size="lg" className="mt-6 w-full">Lanjut ke simulasi reservasi <ArrowRight size={16} /></LinkButton>
+          <LinkButton to={`/appointment?service=medical-checkup&package=${pkg.id}`} variant="light" size="lg" className="mt-6 w-full">Buat janji check-up <ArrowRight size={16} /></LinkButton>
         </aside>
       </section>
 
@@ -63,7 +63,7 @@ export function PackageBuilder() {
           <thead><tr className="border-b border-teal/10"><th className="p-3 font-display text-xs uppercase tracking-wider text-ink/50">Pemeriksaan</th>{compare.map((id) => <th key={id} className="p-3 font-display text-teal-deep">{packages.find((p) => p.id === id)?.name}</th>)}</tr></thead>
           <tbody className="divide-y divide-teal/5">
             {checkupItems.map((i) => <tr key={i.id}><th scope="row" className="p-3 font-medium">{i.name}<span className="ml-2 text-xs font-normal text-ink/40">{i.group}</span></th>{compare.map((id) => <td key={id} className="p-3">{packages.find((p) => p.id === id)!.items.includes(i.id) ? <Check size={18} className="text-teal" aria-label="Termasuk" /> : <Minus size={16} className="text-ink/25" aria-label="Tidak termasuk" />}</td>)}</tr>)}
-            <tr className="bg-mint/50 font-bold text-teal-deep"><th scope="row" className="p-3">Estimasi harga demo</th>{compare.map((id) => <td key={id} className="p-3">{rupiah(price(packages.find((p) => p.id === id)!.items))}</td>)}</tr>
+            <tr className="bg-mint/50 font-bold text-teal-deep"><th scope="row" className="p-3">Estimasi harga</th>{compare.map((id) => <td key={id} className="p-3">{rupiah(price(packages.find((p) => p.id === id)!.items))}</td>)}</tr>
           </tbody></table></div>
       </section>
       <Disclaimer>{PACKAGE_DISCLAIMER}</Disclaimer>

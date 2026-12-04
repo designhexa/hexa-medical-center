@@ -65,7 +65,7 @@ export function BodyExplorer() {
           {/* penanda */}
           {hov && <text x="150" y="612" textAnchor="middle" fontSize="14" fontWeight="700" fill="#103f43" fontFamily="Manrope Variable, sans-serif">{bodyRegions.find((r) => r.id === hov)?.name}</text>}
         </svg>
-        <p className="mt-2 text-center text-xs text-ink/55">Ilustrasi sederhana untuk navigasi layanan — bukan model anatomi medis.</p>
+        <p className="mt-2 text-center text-xs text-ink/55">Pilih area tubuh untuk melihat layanan dan dokter terkait.</p>
       </div>
 
       <div className="flex flex-col gap-4">

@@ -24,4 +24,4 @@ export const packages: CheckupPackage[] = [
   { id: 'senior', name: 'Senior Health Package', tagline: 'Dirancang untuk kebutuhan usia lanjut.', audience: 'Usia 60+', items: ['i-fisik', 'i-darah', 'i-gula', 'i-lipid', 'i-ginjal', 'i-ekg', 'i-tulang', 'i-mata', 'i-audio'] },
   { id: 'corporate', name: 'Corporate Medical Check-up', tagline: 'Pemeriksaan karyawan dengan alur kelompok.', audience: 'Perusahaan', items: ['i-fisik', 'i-darah', 'i-gula', 'i-urin', 'i-ekg', 'i-xray', 'i-mata'] },
 ]
-export const PACKAGE_DISCLAIMER = 'Isi paket dan harga hanya ilustrasi, bukan rekomendasi medis personal. Pemilihan pemeriksaan sebaiknya dikonsultasikan dengan dokter.'
+export const PACKAGE_DISCLAIMER = 'Harga dapat berubah sewaktu-waktu. Pemilihan pemeriksaan sebaiknya dikonsultasikan dengan dokter.'

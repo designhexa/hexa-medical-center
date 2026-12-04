@@ -22,7 +22,7 @@ export default function FacilityDetail() {
         <div><h2 className="display-md text-teal-deep">Fitur utama</h2><ul className="mt-5 space-y-3">{f.features.map((x) => <li key={x} className="flex gap-3 text-lg"><Check className="mt-1 text-teal" size={20} aria-hidden />{x}</li>)}</ul>
           <div className="mt-8 flex flex-wrap gap-3">{roomFor[f.slug] && <LinkButton to={`/explore?room=${roomFor[f.slug]}`} variant="dark">Lihat di Hospital Explorer</LinkButton>}<LinkButton to="/facilities" variant="ghost">Semua fasilitas</LinkButton></div>
           {f.slug === 'igd' && <p className="mt-6 rounded-2xl bg-alert-soft p-4 text-sm text-[#7a1f19]">{EMERGENCY.note}</p>}
-          <Disclaimer className="mt-6">Deskripsi fasilitas bersifat demonstratif.</Disclaimer></div>
+          <Disclaimer className="mt-6">Hubungi kami untuk informasi lebih lanjut mengenai fasilitas ini.</Disclaimer></div>
       </div>
     </>
   )

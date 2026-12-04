@@ -21,13 +21,13 @@ export function Footer() {
         <nav aria-label="Tautan lainnya"><h2 className="eyebrow mb-4">Lainnya</h2><ul className="space-y-2 text-sm">
           <li><Link className="hover:text-white" to="/body-explorer">Jelajah Tubuh</Link></li>
           <li><Link className="hover:text-white" to="/medical-checkup">Paket Medical Check-up</Link></li>
-          <li><Link className="hover:text-white" to="/appointment">Simulasi Reservasi</Link></li>
+          <li><Link className="hover:text-white" to="/appointment">Buat Janji Temu</Link></li>
           <li><Link className="hover:text-white" to="/contact">Kontak</Link></li>
           <li><button className="inline-flex items-center gap-2 hover:text-white" onClick={() => setMotion(reduced ? 'full' : 'reduced')}><Gauge size={14} aria-hidden /> {reduced ? 'Aktifkan animasi penuh' : 'Kurangi gerak'}</button></li>
         </ul></nav>
       </div>
       <div className="container-x mt-12 border-t border-white/10 pt-6 text-xs">
-        <p>© HEXA Medical Center — situs demonstrasi dari HEXA Experience Engine. Seluruh nama dokter, jadwal, tarif, dan layanan adalah data fiktif dan tidak menggambarkan ketersediaan nyata. Konten tidak menggantikan nasihat medis.</p>
+        <p>© {new Date().getFullYear()} HEXA Medical Center. Hak cipta dilindungi. Informasi di situs ini bersifat umum dan tidak menggantikan konsultasi dengan dokter.</p>
       </div>
     </footer>
   )

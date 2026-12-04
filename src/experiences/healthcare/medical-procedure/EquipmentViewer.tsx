@@ -12,8 +12,8 @@ export type EquipmentKind = 'mri' | 'ct' | 'usg' | 'xray' | 'lab'
 type V3 = [number, number, number]
 
 /** Model peralatan dari Blender (blender/mri-scanner.blend), satu GLB per alat di public/models/equipment. */
-const eqUrl = (k: 'ct' | 'usg' | 'xray' | 'lab') => `${import.meta.env.BASE_URL}models/equipment/${k}.glb`
-function useEq(k: 'ct' | 'usg' | 'xray' | 'lab') {
+export const eqUrl = (k: 'ct' | 'usg' | 'xray' | 'lab') => `${import.meta.env.BASE_URL}models/equipment/${k}.glb`
+export function useEq(k: 'ct' | 'usg' | 'xray' | 'lab') {
   const { scene } = useGLTF(eqUrl(k))
   return useMemo(() => {
     const root = scene.clone(true)

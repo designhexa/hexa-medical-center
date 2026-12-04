@@ -12,7 +12,7 @@ export function SectionHeading({ eyebrow, title, lead, dark, align = 'left', cla
   )
 }
 export function Disclaimer({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn('rounded-2xl border border-teal/15 bg-mint/70 px-4 py-3 text-sm text-teal-deep/85', className)}><strong className="font-semibold">Catatan demonstrasi: </strong>{children}</p>
+  return <p className={cn('rounded-2xl border border-teal/15 bg-mint/70 px-4 py-3 text-sm text-teal-deep/85', className)}><strong className="font-semibold">Catatan: </strong>{children}</p>
 }
 export function PageHero({ eyebrow, title, lead, children, compact }: { eyebrow: string; title: string[]; lead?: string; children?: ReactNode; compact?: boolean }) {
   return (

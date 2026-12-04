@@ -8,4 +8,4 @@ export const facilities = defineCollection<Facility>([
   { id: 'medical-checkup-center', slug: 'medical-checkup-center', name: 'Medical Check-up Center', short: 'Alur check-up satu lantai.', description: 'Lounge tamu, stasiun pemeriksaan, dan ruang konsultasi hasil di Lantai 4.', kind: 'Wellness', features: ['Lounge tamu', 'Alur satu lantai'] },
   { id: 'rehabilitasi', slug: 'rehabilitasi', name: 'Ruang Rehabilitasi', short: 'Pemulihan terarah.', description: 'Ruang latihan fisioterapi dengan peralatan dan pendampingan terapis.', kind: 'Wellness', features: ['Fisioterapi', 'Latihan terpandu'] },
 ])
-export const EMERGENCY = { number: '119', label: 'IGD 24 jam (demo)', note: 'Nomor ini hanya contoh demonstrasi. Pada keadaan darurat nyata, hubungi layanan darurat setempat.' }
+export const EMERGENCY = { number: '119', label: 'IGD 24 jam', note: 'Dalam keadaan darurat, jangan menunggu. Segera hubungi 119 atau datang langsung ke IGD HEXA Medical Center yang siaga 24 jam.' }

@@ -36,7 +36,7 @@ export function RoomShowcase() {
               <Suspense fallback={<ViewportSkeleton label="Memuat ruang 3D…" />}><RoomScene tier={tier} hotspots={hotspots} active={active} onSelect={(h) => setActive(h.id)} reduced={reduced} /></Suspense>
             </ErrorBoundary>
           ) : <FacilityImage slug="rawat-inap" label="Kamar rawat inap" className="h-full min-h-[420px]" />}
-          <p className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/80 px-3 py-1 text-[11px] text-ink/60 backdrop-blur">Model ruangan 3D prosedural · seret untuk melihat ke segala sisi</p>
+          <p className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/80 px-3 py-1 text-[11px] text-ink/60 backdrop-blur">Tur 3D · seret untuk melihat ke segala sisi</p>
         </div>
         <div className="flex flex-col gap-4">
           <div className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-soft)]">
@@ -46,7 +46,7 @@ export function RoomShowcase() {
               <div className="rounded-2xl bg-mint/70 p-3"><dt className="flex items-center gap-1.5 text-xs text-ink/60"><Users size={13} aria-hidden /> Kapasitas</dt><dd className="mt-1 font-semibold text-teal-deep">{tier.capacity}</dd></div>
               <div className="rounded-2xl bg-mint/70 p-3"><dt className="flex items-center gap-1.5 text-xs text-ink/60"><Maximize size={13} aria-hidden /> Luas</dt><dd className="mt-1 font-semibold text-teal-deep">{tier.size}</dd></div>
             </dl>
-            <p className="mt-4 font-display text-2xl font-bold text-teal-deep">{rupiah(tier.rate)}<span className="text-sm font-medium text-ink/55"> / malam · tarif demonstrasi</span></p>
+            <p className="mt-4 font-display text-2xl font-bold text-teal-deep">{rupiah(tier.rate)}<span className="text-sm font-medium text-ink/55"> / malam</span></p>
             <ul className="mt-4 space-y-1.5 text-sm text-ink/75">{tier.amenities.map((a) => <li key={a} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-teal" aria-hidden />{a}</li>)}</ul>
             <LinkButton to="/contact" variant="dark" className="mt-5 w-full"><Phone size={16} /> Hubungi rumah sakit</LinkButton>
           </div>
@@ -61,7 +61,7 @@ export function RoomShowcase() {
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead><tr className="border-b border-teal/10 font-display text-xs uppercase tracking-wider text-ink/55"><th className="p-3">Fasilitas</th>{roomTiers.map((t) => <th key={t.id} className="p-3 text-teal-deep">{t.name}</th>)}</tr></thead>
           <tbody className="divide-y divide-teal/5">
-            {[['Luas', (t: typeof tier) => t.size], ['Kapasitas', (t: typeof tier) => t.capacity], ['Tarif demo / malam', (t: typeof tier) => rupiah(t.rate)]].map(([label, f]) => <tr key={label as string}><th scope="row" className="p-3 font-medium">{label as string}</th>{roomTiers.map((t) => <td key={t.id} className="p-3">{(f as (t: typeof tier) => string)(t)}</td>)}</tr>)}
+            {[['Luas', (t: typeof tier) => t.size], ['Kapasitas', (t: typeof tier) => t.capacity], ['Tarif / malam', (t: typeof tier) => rupiah(t.rate)]].map(([label, f]) => <tr key={label as string}><th scope="row" className="p-3 font-medium">{label as string}</th>{roomTiers.map((t) => <td key={t.id} className="p-3">{(f as (t: typeof tier) => string)(t)}</td>)}</tr>)}
             {['Sofa pendamping', 'Pantry', 'Ruang tamu terpisah'].map((feat) => {
               const has = (t: typeof tier) => feat === 'Sofa pendamping' ? t.hasSofa : feat === 'Pantry' ? t.hasPantry : t.hasLiving
               return <tr key={feat}><th scope="row" className="p-3 font-medium">{feat}</th>{roomTiers.map((t) => <td key={t.id} className="p-3">{has(t) ? <Check size={18} className="text-teal" aria-label="Tersedia" /> : <span className="text-ink/30" aria-label="Tidak tersedia">—</span>}</td>)}</tr>
@@ -69,7 +69,7 @@ export function RoomShowcase() {
           </tbody>
         </table>
       </section>
-      <Disclaimer>Tarif, kapasitas, dan fasilitas pada halaman ini adalah data demonstrasi dan tidak menggambarkan ketersediaan kamar yang sebenarnya.</Disclaimer>
+      <Disclaimer>Tarif dapat berubah sewaktu-waktu. Hubungi bagian admisi untuk ketersediaan kamar.</Disclaimer>
     </div>
   )
 }

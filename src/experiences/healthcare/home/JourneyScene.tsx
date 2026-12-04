@@ -52,7 +52,7 @@ export function JourneyScene() {
           <div className="rounded-[var(--radius-card)] bg-white p-4 shadow-[var(--shadow-soft)] sm:p-6">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="font-display font-bold text-teal-deep">{j.step.title}</p><p className="text-xs font-semibold text-teal-deep/70">Lantai {room.level} · {room.name}</p></div>
             <FloorPlan2D model={hospital} level={seg?.level ?? room.level} highlightIds={[room.id]} selectedRoomId={room.id} segment={seg} animateKey={j.step.id} className="aspect-[16/10] w-full" />
-            <p className="mt-2 text-xs text-ink/55">Ilustrasi alur contoh — dapat disesuaikan dengan kebijakan rumah sakit.</p>
+            <p className="mt-2 text-xs text-ink/55">Alur dapat sedikit berbeda sesuai jenis layanan.</p>
           </div>
         </div>
       </div>

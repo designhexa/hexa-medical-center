@@ -66,9 +66,9 @@ export function HeroScene() {
       {/* panel informasi mengambang */}
       <Reveal delay={0.9} className="absolute bottom-6 right-4 z-10 hidden w-[19rem] md:block lg:right-10">
         <aside aria-label="Informasi cepat" className="glass-dark float-y rounded-3xl p-5 text-white">
-          <p className="eyebrow mb-3">Informasi cepat · demo</p>
+          <p className="eyebrow mb-3">Informasi cepat</p>
           <ul className="space-y-3 text-sm">
-            <li className="flex items-start gap-3"><span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-alert"><Siren size={15} aria-hidden /></span><span><strong className="block font-display">IGD siaga 24 jam</strong><span className="text-white/70">Hubungi {EMERGENCY.number} (nomor contoh)</span></span></li>
+            <li className="flex items-start gap-3"><span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-alert"><Siren size={15} aria-hidden /></span><span><strong className="block font-display">IGD siaga 24 jam</strong><span className="text-white/70">Hubungi {EMERGENCY.number}</span></span></li>
             <li className="flex items-start gap-3"><span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/15"><Clock size={15} aria-hidden /></span><span><strong className="block font-display">Poliklinik</strong><span className="text-white/70">Senin–Sabtu · 08.00–17.00</span></span></li>
           </ul>
         </aside>

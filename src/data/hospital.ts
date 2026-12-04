@@ -2,7 +2,7 @@ import { layoutModel, type ModelSpec } from '@/engine/explorer'
 
 export const hospitalSpec: ModelSpec = {
   id: 'hexa-medical-center',
-  name: 'HEXA Medical Center (gedung fiktif)',
+  name: 'HEXA Medical Center',
   footprint: { w: 32, d: 16 },
   corridorWidth: 2.4,
   floorHeight: 3.2,

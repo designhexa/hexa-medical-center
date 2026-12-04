@@ -46,7 +46,8 @@ export function TableTop() {
 }
 useGLTF.preload(MRI_GLB)
 
-function Patient({ visible }: { visible: boolean }) {
+/** Figur pasien berbaring; titik asal di permukaan alas, kepala ke arah -z. */
+export function Patient({ visible }: { visible: boolean }) {
   return (
     <group visible={visible} position={[0, 0.2, -0.35]}>
       <mesh material={M.gown} position={[0, -0.07, 0.35]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 1, 0.65]}><capsuleGeometry args={[0.2, 0.7, 6, 14]} /></mesh>

@@ -13,10 +13,10 @@ import { cn } from '@/utils/cn'
 
 const items: { id: EquipmentKind; name: string; line: string; text: string; to?: string }[] = [
   { id: 'mri', name: 'MRI Scanner', line: 'Citra jaringan lunak yang rinci', text: 'Memakai medan magnet dan gelombang radio — tanpa radiasi pengion. Pelajari langkah pemeriksaannya.', to: '/medical-procedures/mri' },
-  { id: 'ct', name: 'CT Scanner', line: 'Potongan tubuh dalam hitungan menit', text: 'Gantry berputar mengambil banyak citra sinar-X yang digabung menjadi irisan penampang.' },
-  { id: 'usg', name: 'Ultrasound', line: 'Gelombang suara waktu nyata', text: 'Transduser memancarkan gelombang suara; pantulannya diubah menjadi citra langsung di layar.' },
-  { id: 'xray', name: 'Digital X-Ray', line: 'Rontgen cepat, hasil digital', text: 'Detektor digital menangkap citra langsung sehingga hasil lebih cepat tersedia untuk dokter.' },
-  { id: 'lab', name: 'Peralatan Laboratorium', line: 'Analisis sampel terotomasi', text: 'Sentrifus dan analyzer otomatis membantu memproses sampel secara konsisten.' },
+  { id: 'ct', name: 'CT Scanner', line: 'Potongan tubuh dalam hitungan menit', text: 'Gantry berputar mengambil banyak citra sinar-X yang digabung menjadi irisan penampang.', to: '/medical-procedures/ct-scan' },
+  { id: 'usg', name: 'Ultrasound', line: 'Gelombang suara waktu nyata', text: 'Transduser memancarkan gelombang suara; pantulannya diubah menjadi citra langsung di layar.', to: '/medical-procedures/usg' },
+  { id: 'xray', name: 'Digital X-Ray', line: 'Rontgen cepat, hasil digital', text: 'Detektor digital menangkap citra langsung sehingga hasil lebih cepat tersedia untuk dokter.', to: '/medical-procedures/digital-x-ray' },
+  { id: 'lab', name: 'Peralatan Laboratorium', line: 'Analisis sampel terotomasi', text: 'Sentrifus dan analyzer otomatis membantu memproses sampel secara konsisten.', to: '/medical-procedures/laboratorium' },
 ]
 export function TechScene() {
   const [id, setId] = useState<EquipmentKind>('mri')

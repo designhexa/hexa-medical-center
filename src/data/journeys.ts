@@ -1,6 +1,6 @@
 import type { JourneyConfig, JourneyStep } from '@/engine/journey'
 
-export const POLICY_NOTE = 'Contoh alur — dapat disesuaikan dengan kebijakan rumah sakit.'
+export const POLICY_NOTE = 'Alur dapat sedikit berbeda sesuai jenis layanan.'
 
 const arrival = (extra?: string): JourneyStep => ({ id: 'arrival', title: 'Kedatangan', summary: 'Masuk melalui pintu utama dan menuju Main Lobby.', detail: 'Pintu utama berada di sisi selatan gedung dengan jalur landai untuk kursi roda. Petugas informasi di lobi siap mengarahkan Anda.' + (extra ? ' ' + extra : ''), locationId: 'lobby', duration: '±5 menit', checklist: ['Siapkan identitas diri', 'Kenakan masker bila sedang batuk/pilek'], note: POLICY_NOTE })
 const reg = (title: string, detail: string, list: string[]): JourneyStep => ({ id: 'registration', title, summary: 'Daftarkan kunjungan di loket atau mesin antrean mandiri.', detail, locationId: 'registration', duration: '10–15 menit', checklist: list, note: POLICY_NOTE })
@@ -17,7 +17,7 @@ const flags = [
 
 export const journeys: JourneyConfig[] = [
   { id: 'baru', label: 'Pasien Baru', description: 'Kunjungan pertama — termasuk pembuatan data pasien.', audience: 'Belum pernah berobat di HEXA', flags,
-    steps: [arrival(), reg('Pendaftaran Pasien Baru', 'Petugas akan membuat data pasien baru. Dokumen yang mungkin diperlukan: kartu identitas dan surat rujukan bila ada. (Demo ini tidak meminta data apa pun.)', ['Kartu identitas', 'Surat rujukan (bila ada)', 'Daftar obat yang sedang dikonsumsi']), waiting, consult('poli-pd', 'Poli Penyakit Dalam (Lt. 2)'), diag, pharm, done('Kunjungan pasien baru selesai. Anda dapat membuat janji kontrol melalui loket atau halaman Buat Janji Temu.')] },
+    steps: [arrival(), reg('Pendaftaran Pasien Baru', 'Petugas akan membuat data pasien baru. Dokumen yang mungkin diperlukan: kartu identitas dan surat rujukan bila ada.', ['Kartu identitas', 'Surat rujukan (bila ada)', 'Daftar obat yang sedang dikonsumsi']), waiting, consult('poli-pd', 'Poli Penyakit Dalam (Lt. 2)'), diag, pharm, done('Kunjungan pasien baru selesai. Anda dapat membuat janji kontrol melalui loket atau halaman Buat Janji Temu.')] },
   { id: 'umum', label: 'Pasien Umum', description: 'Pasien lama dengan pembayaran pribadi/asuransi swasta.', audience: 'Sudah terdaftar di HEXA', flags,
     steps: [arrival('Pasien lama dapat langsung memakai mesin antrean mandiri.'), reg('Registrasi Pasien Lama', 'Cukup verifikasi data dan konfirmasi jadwal dokter. Untuk asuransi swasta, petugas akan menjelaskan prosedur administrasinya.', ['Kartu pasien / identitas', 'Kartu asuransi (bila ada)']), waiting, consult('poli-jantung', 'Poli Jantung (Lt. 2)'), diag, pharm, done('Kunjungan selesai. Hasil dapat diakses secara digital sesuai kebijakan rumah sakit.')] },
   { id: 'bpjs', label: 'Pasien BPJS', description: 'Alur umum pasien dengan jaminan kesehatan nasional.', audience: 'Pengguna jaminan kesehatan', flags,

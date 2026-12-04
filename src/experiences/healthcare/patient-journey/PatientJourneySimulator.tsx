@@ -108,7 +108,7 @@ function Simulator({ config, compact }: { config: JourneyConfig; compact: boolea
 
           <div className="mt-6 flex items-center justify-between gap-2">
             <Button variant="ghost" onClick={j.prev} disabled={j.isFirst}><ArrowLeft size={16} /> Sebelumnya</Button>
-            {j.isLast ? <Button onClick={j.reset} variant="dark"><RotateCcw size={16} /> Ulangi simulasi</Button> : <Button onClick={j.next}>Selanjutnya <ArrowRight size={16} /></Button>}
+            {j.isLast ? <Button onClick={j.reset} variant="dark"><RotateCcw size={16} /> Ulangi panduan</Button> : <Button onClick={j.next}>Selanjutnya <ArrowRight size={16} /></Button>}
           </div>
         </div>
 

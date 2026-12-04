@@ -54,7 +54,7 @@ export function MriExperience() {
           ) : (
             <div className="grid h-full place-items-center p-8 text-center text-teal-deep"><p>WebGL tidak tersedia. Ikuti penjelasan tahap demi tahap di samping — seluruh informasi tetap dapat dibaca.</p></div>
           )}
-          <div className="pointer-events-none absolute left-4 top-4 rounded-full bg-teal-deep px-3 py-1 text-xs font-semibold text-white">Ilustratif · bukan rekaman medis</div>
+          <div className="pointer-events-none absolute left-4 top-4 rounded-full bg-teal-deep px-3 py-1 text-xs font-semibold text-white">Visualisasi 3D</div>
         </div>
 
         <div className="flex flex-col gap-4">

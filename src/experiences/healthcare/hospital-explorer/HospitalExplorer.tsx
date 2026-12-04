@@ -140,11 +140,11 @@ export function HospitalExplorer() {
           <div className="space-y-4 text-sm text-ink/70">
             <p className="eyebrow">Hospital Explorer</p>
             <h2 className="display-md text-teal-deep">Pilih sebuah ruangan</h2>
-            <p>Klik ruangan pada model 3D, denah 2D, atau daftar di kiri. Kamera akan bergerak ke lantai terkait, lantai lain menjadi transparan, dan rute ilustratif dari pintu masuk ditampilkan.</p>
+            <p>Klik ruangan pada model 3D, denah 2D, atau daftar di kiri. Kamera akan bergerak ke lantai terkait, lantai lain menjadi transparan, dan rute dari pintu masuk ditampilkan.</p>
             <ul className="space-y-2">
               {['Exploded view memisahkan tiap lantai secara vertikal', 'Dinding transparan memperlihatkan isi ruangan', 'Pilih lantai untuk mengisolasi dari lantai lain'].map((t) => <li key={t} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden />{t}</li>)}
             </ul>
-            <p className="rounded-xl bg-mint/70 p-3 text-xs">Gedung dan jadwal adalah model fiktif untuk demonstrasi.</p>
+            <p className="rounded-xl bg-mint/70 p-3 text-xs">Jam layanan dapat berubah pada hari libur nasional.</p>
           </div>
         )}
       </aside>

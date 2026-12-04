@@ -42,7 +42,7 @@ export function MaskReveal({ lines, className, lineClassName, trigger = 'view' }
   return (
     <motion.span className={className} style={{ display: 'block' }} {...common}>
       {lines.map((l, i) => (
-        <span key={i} style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.08em', marginBottom: '-0.08em' }}>
+        <span key={i} style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.22em', marginBottom: '-0.22em' }}>
           <motion.span className={lineClassName} style={{ display: 'block' }} variants={maskLine} custom={i}>{l}</motion.span>
         </span>
       ))}

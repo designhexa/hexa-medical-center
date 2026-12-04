@@ -27,7 +27,6 @@ export function ArtPlaceholder({ kind, file, className, label }: { kind: ArtKind
         <rect width="400" height="300" fill={`url(#g${id})`} />
         <Scene kind={kind} id={id} />
       </svg>}
-      {file && !useImg && <figcaption className="absolute bottom-2 left-2 rounded-full bg-white/80 px-2.5 py-0.5 font-mono text-[10px] text-teal-deep/70 backdrop-blur">placeholder · {file}</figcaption>}
     </figure>
   )
 }

@@ -2,14 +2,14 @@ import { defineCollection } from '@/engine/content'
 export interface Procedure { id: string; slug: string; name: string; short: string; duration: string; status: 'ready' | 'coming-soon'; icon: string; about: string }
 export const procedures = defineCollection<Procedure>([
   { id: 'mri', slug: 'mri', name: 'MRI', short: 'Pencitraan dengan medan magnet dan gelombang radio.', duration: '30–60 menit', status: 'ready', icon: 'Magnet', about: 'MRI (Magnetic Resonance Imaging) menghasilkan gambar detail jaringan lunak tanpa radiasi pengion.' },
-  { id: 'ct', slug: 'ct-scan', name: 'CT Scan', short: 'Pencitraan potong-lintang dengan sinar-X.', duration: '10–30 menit', status: 'coming-soon', icon: 'ScanLine', about: 'CT Scan menggabungkan banyak citra sinar-X menjadi gambar potongan tubuh.' },
-  { id: 'usg', slug: 'usg', name: 'USG', short: 'Pencitraan dengan gelombang suara.', duration: '15–30 menit', status: 'coming-soon', icon: 'Radio', about: 'USG memakai gelombang suara frekuensi tinggi untuk memvisualisasikan organ.' },
-  { id: 'lab', slug: 'laboratorium', name: 'Pemeriksaan Laboratorium', short: 'Analisis sampel darah, urin, dan lainnya.', duration: '15–45 menit', status: 'coming-soon', icon: 'FlaskConical', about: 'Pemeriksaan laboratorium menganalisis sampel untuk mendukung penilaian dokter.' },
-  { id: 'xray', slug: 'digital-x-ray', name: 'Digital X-Ray', short: 'Rontgen digital cepat dengan dosis terkendali.', duration: '5–15 menit', status: 'coming-soon', icon: 'Scan', about: 'Digital X-Ray menghasilkan citra tulang dan paru secara cepat.' },
+  { id: 'ct', slug: 'ct-scan', name: 'CT Scan', short: 'Pencitraan potong-lintang dengan sinar-X.', duration: '10–30 menit', status: 'ready', icon: 'ScanLine', about: 'CT Scan menggabungkan banyak citra sinar-X dari berbagai sudut menjadi gambar potongan tubuh yang rinci — cepat dan andal, termasuk untuk kondisi darurat.' },
+  { id: 'usg', slug: 'usg', name: 'USG', short: 'Pencitraan dengan gelombang suara.', duration: '15–30 menit', status: 'ready', icon: 'Radio', about: 'USG memakai gelombang suara frekuensi tinggi untuk menampilkan organ secara langsung, tanpa radiasi dan aman untuk ibu hamil.' },
+  { id: 'lab', slug: 'laboratorium', name: 'Pemeriksaan Laboratorium', short: 'Analisis sampel darah, urin, dan lainnya.', duration: '15–45 menit', status: 'ready', icon: 'FlaskConical', about: 'Laboratorium klinik kami menganalisis sampel darah, urin, dan cairan tubuh lain dengan alat otomatis dan kontrol mutu harian.' },
+  { id: 'xray', slug: 'digital-x-ray', name: 'Digital X-Ray', short: 'Rontgen digital cepat dengan dosis terkendali.', duration: '5–15 menit', status: 'ready', icon: 'Scan', about: 'Digital X-Ray menghasilkan citra tulang dan paru dengan dosis rendah, dan hasilnya langsung tersedia secara digital.' },
   { id: 'mcu', slug: 'medical-checkup', name: 'Medical Check-up', short: 'Rangkaian pemeriksaan kesehatan berkala.', duration: '2–4 jam', status: 'coming-soon', icon: 'ClipboardCheck', about: 'Rangkaian pemeriksaan terstruktur. Lihat juga Paket Medical Check-up.' },
 ])
 
-export const MRI_DISCLAIMER = 'Animasi ini bersifat ilustratif. Informasi medis harus ditinjau tenaga kesehatan sebelum dipublikasikan.'
+export const MRI_DISCLAIMER = 'Visualisasi ini menyederhanakan alat dan prosedur. Radiografer akan memandu Anda langsung pada hari pemeriksaan.'
 
 export interface MriStep { id: string; title: string; text: string; duration: number; table: number; cam: [number, number, number]; target: [number, number, number]; scan?: boolean; patient: boolean; hotspot?: string }
 export const mriSteps: MriStep[] = [
@@ -30,7 +30,7 @@ export const mriPrep = ['Ikuti instruksi puasa jika diberikan oleh petugas', 'In
 export const mriFaq = [
   { q: 'Apakah MRI menggunakan radiasi?', a: 'MRI tidak memakai radiasi pengion seperti sinar-X; ia memakai medan magnet dan gelombang radio. Pertanyaan khusus sebaiknya diajukan kepada dokter atau radiografer.' },
   { q: 'Mengapa suaranya keras?', a: 'Kumparan gradien bergetar saat pemindaian sehingga menimbulkan bunyi berdetak. Pelindung telinga akan diberikan.' },
-  { q: 'Berapa lama pemeriksaan?', a: 'Umumnya 30–60 menit, tergantung bagian tubuh dan jenis pemeriksaan. Durasi di sini hanya contoh.' },
+  { q: 'Berapa lama pemeriksaan?', a: 'Umumnya 30–60 menit, tergantung bagian tubuh dan jenis pemeriksaan.' },
   { q: 'Bagaimana jika saya tidak nyaman di dalam alat?', a: 'Anda memegang tombol panggil dan dapat menghubungi radiografer kapan saja.' },
   { q: 'Apakah semua orang boleh menjalani MRI?', a: 'Tidak semua. Kondisi tertentu (mis. beberapa implan logam) perlu ditinjau tenaga kesehatan terlebih dahulu.' },
 ]

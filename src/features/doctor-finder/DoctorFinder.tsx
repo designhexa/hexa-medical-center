@@ -29,7 +29,7 @@ export function DoctorFinder() {
     return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key) }
   }, [open])
   const specName = specialties.find((x) => x.id === spec)?.name
-  const chips = [specName, day, today ? 'Jadwal demo hari ini' : ''].filter(Boolean) as string[]
+  const chips = [specName, day, today ? 'Praktik hari ini' : ''].filter(Boolean) as string[]
   return (
     <div>
       <div ref={box} className="sticky top-[72px] z-30 -mx-1">
@@ -43,7 +43,7 @@ export function DoctorFinder() {
             {specialties.map((s) => <button key={s.id} className={chip(spec === s.id)} aria-pressed={spec === s.id} onClick={() => set('spec', spec === s.id ? '' : s.id)}>{s.name}</button>)}</div></fieldset>
           <fieldset><legend className="eyebrow mb-1.5">Hari praktik & ketersediaan</legend><div className="hide-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [&>button]:shrink-0 [&>button]:whitespace-nowrap [&>button]:!px-3.5">
             {DAYS.map((d) => <button key={d} className={chip(day === d)} aria-pressed={day === d} onClick={() => set('day', day === d ? '' : d)}>{d.slice(0, 3)}</button>)}
-            <button className={chip(today)} aria-pressed={today} onClick={() => set('today', today ? '' : '1')}>Jadwal demo hari ini</button></div></fieldset>
+            <button className={chip(today)} aria-pressed={today} onClick={() => set('today', today ? '' : '1')}>Praktik hari ini</button></div></fieldset>
       </div>
       </div>
       <div className="mt-6 flex items-center justify-between" aria-live="polite">
@@ -55,7 +55,7 @@ export function DoctorFinder() {
       ) : (
         <div className="mt-6 grid place-items-center gap-3 rounded-[var(--radius-card)] bg-white p-14 text-center shadow-[var(--shadow-soft)]"><SearchX size={36} className="text-teal" aria-hidden /><p className="font-display text-xl font-bold text-teal-deep">Tidak ada dokter yang cocok</p><p className="text-ink/60">Coba ubah kata kunci atau longgarkan filter.</p></div>
       )}
-      <Disclaimer className="mt-8">Seluruh dokter, jadwal, dan ketersediaan pada halaman ini adalah data fiktif untuk demonstrasi.</Disclaimer>
+      <Disclaimer className="mt-8">Jadwal praktik dapat berubah. Silakan buat janji temu terlebih dahulu untuk memastikan ketersediaan dokter.</Disclaimer>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-const DEFAULT_DESC = 'HEXA Medical Center — Interactive Healthcare Experience. Situs demonstrasi dengan data fiktif.'
+const DEFAULT_DESC = 'HEXA Medical Center — rumah sakit modern dengan layanan spesialis, IGD 24 jam, dan pengalaman pasien yang lebih baik.'
 export function usePageMeta(title?: string, description: string = DEFAULT_DESC) {
   useEffect(() => {
     document.title = title ? `${title} — HEXA Medical Center` : 'HEXA Medical Center — A Better Healthcare Experience'

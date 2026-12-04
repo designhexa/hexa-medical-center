@@ -22,10 +22,10 @@ export function RoomDetail({ roomId, onClose }: { roomId: string; onClose: () =>
         <button onClick={onClose} aria-label="Tutup detail ruangan" className="rounded-full p-2 text-ink/60 hover:bg-mint"><X size={18} /></button>
       </div>
       <p className="text-[0.95rem] text-ink/75">{r.description}</p>
-      {r.hours && <p className="flex items-center gap-2 text-sm font-semibold text-teal-deep"><Clock size={15} aria-hidden /> {r.hours} <span className="font-normal text-ink/50">(demo)</span></p>}
+      {r.hours && <p className="flex items-center gap-2 text-sm font-semibold text-teal-deep"><Clock size={15} aria-hidden /> {r.hours}</p>}
       {r.highlights && <ul className="flex flex-wrap gap-2">{r.highlights.map((h) => <li key={h}><Badge tone="outline">{h}</Badge></li>)}</ul>}
       <div className="rounded-2xl bg-mint/70 p-4">
-        <h3 className="mb-3 flex items-center gap-2 font-display text-sm font-bold text-teal-deep"><Route size={15} aria-hidden /> Rute ilustratif dari pintu masuk</h3>
+        <h3 className="mb-3 flex items-center gap-2 font-display text-sm font-bold text-teal-deep"><Route size={15} aria-hidden /> Rute dari pintu masuk</h3>
         <ol className="space-y-2 text-sm text-ink/75">
           {steps.map((s, i) => <li key={i} className="flex gap-3"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-teal text-[11px] font-bold text-white">{i + 1}</span>{s}</li>)}
         </ol>
