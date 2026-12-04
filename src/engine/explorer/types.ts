@@ -22,6 +22,8 @@ export interface RoomSpec {
   tier?: 'standard' | 'deluxe' | 'vip' | 'executive'
   /** Ruangan punya pintu luar di dinding belakang (mis. pintu IGD) */
   exteriorDoor?: boolean
+  /** Sisi tanpa dinding (ruang terbuka menyatu): 'corridor' = dinding koridor utama, 'W'/'E' = dinding samping barat/timur */
+  openSides?: ('corridor' | 'W' | 'E')[]
 }
 export interface FloorSpec { id: string; level: number; name: string; tagline: string; rooms: RoomSpec[] }
 export interface ModelSpec {

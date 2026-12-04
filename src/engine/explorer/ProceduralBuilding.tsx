@@ -296,6 +296,7 @@ function Room({ room, mats, Hw, t, selected, hovered, dimmed, interactive, canHi
   const units = Math.max(1, room.units ?? 1)
   const U = units > 1 ? unitGeom(room) : null
   const doorW = 1.3
+  const open = new Set(room.openSides ?? [])
   const handlers = interactive ? {
     onClick: (e: { stopPropagation: () => void }) => { if (!canHit()) return; e.stopPropagation(); onSelect(room) },
     onPointerOver: (e: { stopPropagation: () => void }) => { if (!canHit()) return; e.stopPropagation(); onHover(room.id); document.body.style.cursor = 'pointer' },
@@ -312,10 +313,10 @@ function Room({ room, mats, Hw, t, selected, hovered, dimmed, interactive, canHi
             <B p={[w / 4 + 0.9, Hw / 2, -doorSide * (d / 2 - t / 2)]} s={[w / 2 - 1.8 + 0.04, Hw, t]} m={mats.wall} />
             <B p={[0, Hw - 0.25, -doorSide * (d / 2 - t / 2)]} s={[3.6, 0.5, t]} m={mats.wall} />
           </> : <B p={[0, Hw / 2, -doorSide * (d / 2 - t / 2)]} s={[w - 0.04, Hw, t]} m={mats.wall} />}
-          <B p={[-(w / 2 - t / 2), Hw / 2, 0]} s={[t, Hw, d - 0.04]} m={mats.wall} />
-          <B p={[w / 2 - t / 2, Hw / 2, 0]} s={[t, Hw, d - 0.04]} m={mats.wall} />
-          {/* dinding koridor utama: satu pintu (ruangan bersekat: pintu menuju koridor dalam) */}
-          <DoorWall w={w} z={doorSide * (d / 2 - t / 2)} centers={[room.doorX - room.cx]} doorW={doorW} Hw={Hw} t={t} m={mats.wall} />
+          {!open.has('W') && <B p={[-(w / 2 - t / 2), Hw / 2, 0]} s={[t, Hw, d - 0.04]} m={mats.wall} />}
+          {!open.has('E') && <B p={[w / 2 - t / 2, Hw / 2, 0]} s={[t, Hw, d - 0.04]} m={mats.wall} />}
+          {/* dinding koridor utama: satu pintu (ruangan bersekat: pintu menuju koridor dalam); ruang terbuka tanpa dinding */}
+          {!open.has('corridor') && <DoorWall w={w} z={doorSide * (d / 2 - t / 2)} centers={[room.doorX - room.cx]} doorW={doorW} Hw={Hw} t={t} m={mats.wall} />}
           {U && <>
             {/* dinding depan bilik menghadap koridor dalam, satu pintu per bilik */}
             <DoorWall w={w} z={doorSide * (d / 2 - U.sub)} centers={Array.from({ length: units }, (_, k) => U.unitDoorX(k) - room.cx)} doorW={UNIT_DOOR_W} Hw={Hw} t={0.1} m={mats.wall} />

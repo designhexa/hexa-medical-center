@@ -133,7 +133,7 @@ export function FloorPlan2D({ model, level, selectedRoomId, hoveredRoomId, highl
                 </g>)}
               </g>
             })()}
-            <rect x={r.doorX - 0.65} y={r.doorZ - 0.1} width="1.3" height=".2" fill="#f8f8f2" />
+            {!r.openSides?.includes('corridor') && <rect x={r.doorX - 0.65} y={r.doorZ - 0.1} width="1.3" height=".2" fill="#f8f8f2" />}
             {r.exteriorDoor && <rect x={r.cx - 1.6} y={(r.side === 'N' ? -d / 2 : d / 2) - 0.2} width="3.2" height=".3" fill="#c8333a" />}
             <text x={r.cx} y={labelZ(r) + 0.25} textAnchor="middle" fontSize={r.w < 5 ? '.62' : '.72'} fontWeight="700" fill="#103f43" style={{ pointerEvents: 'none' }}>{wrap(r.name, r.w)[0]}</text>
             {wrap(r.name, r.w)[1] && <text x={r.cx} y={labelZ(r) + 1.0} textAnchor="middle" fontSize={r.w < 5 ? '.62' : '.72'} fontWeight="700" fill="#103f43" style={{ pointerEvents: 'none' }}>{wrap(r.name, r.w)[1]}</text>}

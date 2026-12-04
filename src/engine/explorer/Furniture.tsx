@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import type { LaidOutRoom } from './types'
 import { unitGeom } from './layout'
@@ -177,6 +177,81 @@ function Unit({ room, k, m }: { room: LaidOutRoom; k: number; m: Mats }) {
   )
 }
 
+/** Cincin busur (sektor annulus) setinggi h, untuk meja resepsionis melengkung. Sudut a: 0 = +x, π/2 = +z (arah depan). */
+function arcRing(rIn: number, rOut: number, a0: number, a1: number, h: number) {
+  const s = new THREE.Shape()
+  const seg = 28
+  for (let i = 0; i <= seg; i++) { const a = a0 + ((a1 - a0) * i) / seg; const x = Math.cos(a) * rOut, y = -Math.sin(a) * rOut; if (i) s.lineTo(x, y); else s.moveTo(x, y) }
+  for (let i = seg; i >= 0; i--) { const a = a0 + ((a1 - a0) * i) / seg; s.lineTo(Math.cos(a) * rIn, -Math.sin(a) * rIn) }
+  s.closePath()
+  const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 4 })
+  g.rotateX(-Math.PI / 2)
+  return g
+}
+
+/** Kursi lounge berlengan menghadap meja di tengah (arah rotasi y). */
+const Armchair = ({ p, r, m }: { p: V3; r: number; m: Mats }) => (
+  <group position={p} rotation={[0, r, 0]}>
+    <B p={[0, 0.24, 0]} s={[0.72, 0.22, 0.68]} m={m.white} />
+    <B p={[0, 0.52, -0.28]} s={[0.72, 0.42, 0.14]} m={m.white} />
+    {[-1, 1].map((sx) => <B key={sx} p={[sx * 0.33, 0.4, 0]} s={[0.1, 0.22, 0.66]} m={m.white} />)}
+    {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <B key={`${sx}${sz}`} p={[sx * 0.28, 0.06, sz * 0.26]} s={[0.04, 0.12, 0.04]} m={m.wood} />))}
+  </group>
+)
+
+/**
+ * Lobi utama terbuka: meja informasi melengkung bercahaya di depan dinding marmer berlogo, agak ke dalam
+ * (dekat koridor, menyisakan jalur lurus dari pintu masuk); lounge kursi berlengan di sisi barat; tiang berlapis kisi kayu.
+ * Koordinat lokal: pintu masuk di +z (fasad), koridor di −z.
+ */
+function Lobby({ room, m }: { room: LaidOutRoom; m: Mats }) {
+  const { w, d } = room
+  const ex = room.doorX - room.cx // jalur pintu masuk
+  const R = 2.05, a0 = 0.16 * Math.PI, a1 = 0.84 * Math.PI
+  const dx = ex + Math.min(3.1, w / 2 - 2.6), dz = -d / 2 + 1.0 // pusat busur meja (dekat koridor)
+  const geo = useMemo(() => ({
+    body: arcRing(R - 0.34, R, a0, a1, 1.0),
+    top: arcRing(R - 0.42, R + 0.06, a0 - 0.02, a1 + 0.02, 0.05),
+    glow: arcRing(R - 0.3, R + 0.04, a0, a1, 0.07),
+  }), [a0, a1])
+  const glowMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffe2a8', emissive: '#ffcf7a', emissiveIntensity: 1.1, roughness: 0.6 }), [])
+  useEffect(() => () => { Object.values(geo).forEach((g) => g.dispose()); glowMat.dispose() }, [geo, glowMat])
+  const wallW = 4.4, wallZ = dz - 0.55
+  const lx = ex - Math.min(3.4, w / 2 - 1.8) // lounge barat
+  const clusters: [number, number][] = [[lx, d / 2 - 2.1], [lx, -d / 2 + 1.5]]
+  return (
+    <group>
+      {/* dinding marmer berlogo di belakang meja */}
+      <B p={[dx, 1.35, wallZ]} s={[wallW, 2.7, 0.22]} m={m.white} />
+      <B p={[dx - 0.8, 1.85, wallZ + 0.12]} s={[0.5, 0.16, 0.03]} m={m.teal} />
+      <B p={[dx - 0.8, 1.85, wallZ + 0.12]} s={[0.16, 0.5, 0.03]} m={m.teal} />
+      <B p={[dx + 0.45, 1.93, wallZ + 0.12]} s={[1.6, 0.2, 0.03]} m={m.teal} />
+      <B p={[dx + 0.45, 1.7, wallZ + 0.12]} s={[1.6, 0.08, 0.03]} m={m.teal} />
+      {/* meja melengkung: badan putih, daun meja, lis cahaya di kaki */}
+      <group position={[dx, 0, dz]}>
+        <mesh geometry={geo.glow} material={glowMat} position={[0, 0.02, 0]} />
+        <mesh geometry={geo.body} material={m.white} position={[0, 0.09, 0]} />
+        <mesh geometry={geo.top} material={m.white} position={[0, 1.09, 0]} />
+        {[0.32, 0.5, 0.68].map((f) => { const a = Math.PI * f; return <B key={f} p={[Math.cos(a) * (R - 0.55), 1.3, Math.sin(a) * (R - 0.55)]} s={[0.5, 0.3, 0.04]} r={[0, Math.PI / 2 - a, 0]} m={m.dark} /> })}
+      </group>
+      <Tree p={[dx - wallW / 2 - 0.4, 0, wallZ + 0.2]} s={0.7} m={m} />
+      <Tree p={[dx + wallW / 2 + 0.4, 0, wallZ + 0.2]} s={0.7} m={m} />
+      {/* lounge: dua kelompok kursi berlengan mengelilingi meja bundar */}
+      {clusters.map(([x, z], i) => (
+        <group key={i} position={[x, 0, z]}>
+          <C p={[0, 0.2, 0]} s={[0.38, 0.4, 0.38]} m={m.wood} />
+          <Armchair p={[0, 0, -0.95]} r={0} m={m} />
+          <Armchair p={[-0.95, 0, 0.1]} r={Math.PI / 2} m={m} />
+          <Armchair p={[0.95, 0, 0.1]} r={-Math.PI / 2} m={m} />
+          <Tree p={[-1.25, 0, -1.0]} s={0.55} m={m} />
+        </group>
+      ))}
+      {/* tiang berlapis kisi kayu mengapit pintu masuk */}
+      {[-1, 1].map((sx) => <C key={sx} p={[ex + sx * 2.2, 1.4, d / 2 - 1.1]} s={[0.32, 2.8, 0.32]} m={m.wood} />)}
+    </group>
+  )
+}
+
 /** Furnitur sederhana yang tetap memberi karakter pada tiap ruangan. Koordinat lokal; `back` = arah dinding belakang (±1). */
 export function Furniture({ room, m }: { room: LaidOutRoom; m: Mats }) {
   const { w, d } = room
@@ -185,15 +260,12 @@ export function Furniture({ room, m }: { room: LaidOutRoom; m: Mats }) {
   const items: React.ReactNode[] = []
   switch (room.furniture) {
     case 'seats': {
+      if (room.id === 'lobby') { items.push(<Lobby key="lobby" room={room} m={m} />); break }
       const n = Math.max(2, Math.floor((w - 1) / 1.7))
       for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) {
         const x = -w / 2 + 0.9 + (i * (w - 1.8)) / Math.max(1, n - 1)
         const z = back * (0.2 + r * 1.3) * -1 + back * 0.4
         items.push(<group key={`${r}-${i}`} position={[x, 0, z]}><B p={[0, 0.28, 0]} s={[1.2, 0.18, 0.5]} m={r ? m.teal : m.sage} /><B p={[0, 0.55, back * 0.2]} s={[1.2, 0.4, 0.1]} m={r ? m.teal : m.sage} /></group>)
-      }
-      if (room.id === 'lobby') {
-        items.push(<C key="info" p={[0, 0.5, bz]} s={[1.0, 1.0, 1.0]} m={m.white} />, <C key="info2" p={[0, 1.02, bz]} s={[1.06, 0.06, 1.06]} m={m.teal} />)
-        items.push(<Tree key="t1" p={[-w / 2 + 0.7, 0, bz]} s={1.2} m={m} />, <Tree key="t2" p={[w / 2 - 0.7, 0, bz]} s={1.2} m={m} />)
       }
       break
     }
