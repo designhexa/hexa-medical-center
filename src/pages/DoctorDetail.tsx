@@ -40,15 +40,6 @@ export default function DoctorDetail() {
           <ul className="space-y-3 text-ink/75"><li className="flex gap-3"><MapPin size={18} className="mt-0.5 text-teal" aria-hidden />{d.room}</li><li className="flex gap-3"><Award size={18} className="mt-0.5 text-teal" aria-hidden />Pengalaman {d.experience} tahun</li><li className="flex gap-3"><Languages size={18} className="mt-0.5 text-teal" aria-hidden />{d.languages.join(', ')}</li><li className="flex gap-3"><Clock size={18} className="mt-0.5 text-teal" aria-hidden />Jam praktik: {d.slotsDemo.join(' · ')}</li></ul>
           <div><h3 className="mb-2 font-display font-bold text-teal-deep">Detail layanan</h3><ul className="flex flex-wrap gap-2">{d.services.map((s) => <li key={s}><Badge>{s}</Badge></li>)}</ul></div></section>
         <div className="md:col-span-2"><Disclaimer>Jadwal praktik dapat berubah. Buat janji temu terlebih dahulu untuk memastikan ketersediaan dokter.</Disclaimer></div>
-        <nav aria-label="Profil dokter lainnya" className="grid gap-4 sm:grid-cols-2 md:col-span-2">
-          {([['prev', prev, 'Dokter sebelumnya'], ['next', next, 'Dokter berikutnya']] as const).map(([dir, x, label]) => (
-            <Link key={dir} to={`/doctors/${x.id}`} className={`group flex items-center gap-4 rounded-[var(--radius-card)] bg-white p-4 shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 ${dir === 'next' ? 'sm:flex-row-reverse sm:text-right' : ''}`}>
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-mint text-teal-deep transition group-hover:bg-teal group-hover:text-white">{dir === 'prev' ? <ArrowLeft size={17} aria-hidden /> : <ArrowRight size={17} aria-hidden />}</span>
-              <Portrait id={x.id} name={x.name} tone={x.tone} className="h-16 w-16 shrink-0 rounded-2xl" />
-              <span className="min-w-0"><span className="block text-xs font-semibold uppercase tracking-wider text-ink/45">{label}</span><span className="block truncate font-display font-bold text-teal-deep">{x.name}, {x.title}</span><span className="block truncate text-sm text-ink/60">{x.specialty}</span></span>
-            </Link>
-          ))}
-        </nav>
       </div>
     </>
   )

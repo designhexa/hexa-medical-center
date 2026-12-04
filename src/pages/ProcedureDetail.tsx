@@ -2,7 +2,6 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, LayoutGrid } from 'lucide-react'
 import { procedures } from '@/data/procedures'
 import { PageHero } from '@/components/shared/Section'
-import { Icon } from '@/components/shared/icons'
 import { MriExperience } from '@/experiences/healthcare/medical-procedure/MriExperience'
 import { GuidedProcedure } from '@/experiences/healthcare/medical-procedure/GuidedProcedure'
 import { guides, type GuideKind } from '@/data/procedureGuides'
@@ -37,15 +36,6 @@ export default function ProcedureDetail() {
       <PageHero nav={nav} eyebrow="Teknologi Medis" title={[`${p.name.startsWith('Pemeriksaan') ? p.name : `Pemeriksaan ${p.name}`},`, 'langkah demi langkah.']} lead={p.about} />
       <div className="container-x py-10 md:py-14">
         {p.id === 'mri' ? <MriExperience key={p.id} /> : guide ? <GuidedProcedure key={p.id} guide={guide} /> : null}
-        <nav aria-label="Teknologi medis lainnya" className="mt-12 grid gap-4 sm:grid-cols-2">
-          {([['prev', prev, 'Teknologi sebelumnya'], ['next', next, 'Teknologi berikutnya']] as const).map(([dir, x, label]) => (
-            <Link key={dir} to={`/medical-procedures/${x.slug}`} className={`group flex items-center gap-4 rounded-[var(--radius-card)] bg-white p-4 shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 ${dir === 'next' ? 'sm:flex-row-reverse sm:text-right' : ''}`}>
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-mint text-teal-deep transition group-hover:bg-teal group-hover:text-white">{dir === 'prev' ? <ArrowLeft size={17} aria-hidden /> : <ArrowRight size={17} aria-hidden />}</span>
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-teal-deep text-sage"><Icon name={x.icon} size={24} /></span>
-              <span className="min-w-0"><span className="block text-xs font-semibold uppercase tracking-wider text-ink/45">{label}</span><span className="block truncate font-display font-bold text-teal-deep">{x.name}</span><span className="block truncate text-sm text-ink/60">{x.short}</span></span>
-            </Link>
-          ))}
-        </nav>
       </div>
     </>
   )

@@ -4,6 +4,7 @@ import { Line } from '@react-three/drei'
 import { HtmlOverlay as Html } from '@/engine/hotspot/HtmlOverlay'
 import * as THREE from 'three'
 import type { LaidOutFloor, LaidOutModel, LaidOutRoom, Segment } from './types'
+import { stairZ } from './layout'
 import { Furniture, B, Tree, Pine, type Mats } from './Furniture'
 import { HotspotMarker } from '@/engine/hotspot/HotspotMarker'
 import { categoryMeta } from '@/data/hospital'
@@ -96,7 +97,8 @@ function Floor({ floor, model, explodeRef, isolatedFloor, isolationMode, transpa
 
   useLayoutEffect(() => {
     const set = new Set<THREE.Material>()
-    group.current?.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && (m as THREE.Material).userData) set.add(m) })
+    // hanya material bangunan (dibuat lewat mk, punya userData.base); sorotan ruangan & garis rute diatur sendiri
+    group.current?.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && !Array.isArray(m) && 'base' in m.userData) set.add(m) })
     list.current = [...set]
   })
   useEffect(() => () => { Object.values(mats).forEach((m) => m.dispose()) }, [mats])
@@ -132,8 +134,13 @@ function Floor({ floor, model, explodeRef, isolatedFloor, isolationMode, transpa
   const Hw = H - 0.4
   const t = 0.12
 
+  // inti vertikal: kedalaman blok lift & tinggi anak tangga
+  const liftD = d / 2 - 0.2 - spec.corridorWidth / 2
+  const STEPS = 9
+  const riser = Hw / STEPS
+
   // titik rute
-  const routePts = useMemo(() => seg?.s.points.map(([x, z]) => new THREE.Vector3(x, 0.22, z)) ?? [], [seg])
+  const routePts = useMemo(() => seg?.s.points.map(([x, z]) => new THREE.Vector3(x, 0.08, z)) ?? [], [seg])
 
   return (
     <group ref={group} name={`floor-${floor.level}`}>
@@ -142,12 +149,12 @@ function Floor({ floor, model, explodeRef, isolatedFloor, isolationMode, transpa
       <B p={[0, -0.28, 0]} s={[w + 0.3, 0.06, d + 0.3]} m={mats.dark} />
       <B p={[-(spec.coreWidth) / 2 + 0.0, 0.012, 0]} s={[w - spec.coreWidth, 0.02, spec.corridorWidth]} m={mats.corridor} />
 
-      {/* inti vertikal: lift & tangga */}
+      {/* inti vertikal: lift di utara, lobi lift terbuka di tengah, tangga di selatan */}
       <group position={[model.coreX, 0, 0]}>
-        <B p={[0, Hw / 2, 0]} s={[spec.coreWidth - 0.2, Hw, d - 0.4]} m={mats.core} />
-        <B p={[0, 1.1, spec.corridorWidth / 2 + 0.01]} s={[1.6, 2.2, 0.05]} m={mats.steel} />
+        <B p={[0, Hw / 2, -(spec.corridorWidth / 2 + liftD / 2)]} s={[spec.coreWidth - 0.2, Hw, liftD]} m={mats.core} />
         <B p={[0, 1.1, -spec.corridorWidth / 2 - 0.01]} s={[1.6, 2.2, 0.05]} m={mats.steel} />
-        {Array.from({ length: 8 }).map((_, i) => <B key={i} p={[0, 0.1 + i * 0.12, 3.2 + i * 0.4 + 0.0]} s={[1.6, 0.2 + i * 0.12, 0.38]} m={mats.white} />)}
+        <B p={[0, 0.013, 0]} s={[spec.coreWidth - 0.2, 0.02, spec.corridorWidth]} m={mats.corridor} />
+        {Array.from({ length: STEPS }).map((_, i) => <B key={i} p={[0, ((i + 1) * riser) / 2, stairZ(model) + 0.25 + i * 0.42]} s={[spec.coreWidth - 0.7, (i + 1) * riser, 0.42]} m={mats.white} />)}
       </group>
 
       {/* ruangan */}
@@ -314,9 +321,10 @@ function RouteLayer({ pts, offset, len, total }: { pts: THREE.Vector3[]; offset:
   })
   return (
     <group renderOrder={10}>
-      <Line ref={lineRef as never} points={pts} color="#0fb2b6" lineWidth={3.2} dashed dashSize={0.45} gapSize={0.3} depthTest={false} transparent />
-      <mesh position={pts[pts.length - 1]} renderOrder={11}><sphereGeometry args={[0.22, 16, 12]} /><meshBasicMaterial color="#e06a5f" depthTest={false} transparent /></mesh>
-      <mesh ref={marker} renderOrder={12}><sphereGeometry args={[0.3, 20, 16]} /><meshBasicMaterial color="#ffffff" depthTest={false} transparent /></mesh>
+      {/* jalur di lantai, tertutup dinding & perabot sebagaimana mestinya */}
+      <Line ref={lineRef as never} points={pts} color="#0fb2b6" lineWidth={3.2} dashed dashSize={0.45} gapSize={0.3} />
+      <mesh position={pts[pts.length - 1]} renderOrder={11}><sphereGeometry args={[0.22, 16, 12]} /><meshBasicMaterial color="#e06a5f" /></mesh>
+      <mesh ref={marker} renderOrder={12}><sphereGeometry args={[0.3, 20, 16]} /><meshBasicMaterial color="#ffffff" /></mesh>
     </group>
   )
 }

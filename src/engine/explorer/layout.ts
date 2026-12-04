@@ -56,12 +56,17 @@ export function routeTo(model: LaidOutModel, toId: string, fromId: 'entrance' | 
     const t = inRoom(model, to)
     return [{ level: to.level, points: dedupe([...start, [t[0][0], 0], ...t.slice(1)]) }]
   }
+  // perpindahan lantai lewat area tangga di sisi selatan inti vertikal
   const core = model.coreX
+  const stair: [number, number] = [core, stairZ(model)]
   return [
-    { level: startFloorLevel, points: dedupe([...start, [core, 0]]) },
-    { level: to.level, points: dedupe([[core, 0], [to.doorX, 0], [to.doorX, to.doorZ], [to.cx, to.cz]]) },
+    { level: startFloorLevel, points: dedupe([...start, [core, 0], stair]) },
+    { level: to.level, points: dedupe([stair, [core, 0], [to.doorX, 0], [to.doorX, to.doorZ], [to.cx, to.cz]]) },
   ].filter((s) => s.points.length > 1 && startX !== undefined)
 }
+
+/** Titik kaki tangga (z) pada inti vertikal, tepat di sisi selatan lobi lift. */
+export const stairZ = (model: LaidOutModel) => model.spec.corridorWidth / 2 + 0.9
 
 function dedupe(pts: [number, number][]): [number, number][] {
   return pts.filter((p, i) => i === 0 || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1])
