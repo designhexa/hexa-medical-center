@@ -6,14 +6,14 @@ import { Icon } from '@/components/shared/icons'
 import { Badge } from '@/components/ui/badge'
 import { Reveal } from '@/engine/motion'
 import { usePageMeta } from '@/hooks/usePageMeta'
-/** Gambar sampul kartu: render model 3D alat (public/images/teknologi) dan foto MCU center. */
+/** Gambar sampul kartu: render model 3D alat (public/images/teknologi) dan foto MCU dari halaman fasilitas. */
 const COVER: Record<string, string> = {
   mri: '/images/teknologi/mri.webp',
   ct: '/images/teknologi/ct.webp',
   usg: '/images/teknologi/usg.webp',
   lab: '/images/teknologi/lab.webp',
   xray: '/images/teknologi/xray.webp',
-  mcu: '/images/galeri/medical-checkup-center.webp',
+  mcu: '/images/fasilitas/medical-checkup-center.webp',
 }
 
 export default function MedicalProcedures() {

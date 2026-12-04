@@ -4,7 +4,7 @@ import { Line } from '@react-three/drei'
 import { HtmlOverlay as Html } from '@/engine/hotspot/HtmlOverlay'
 import * as THREE from 'three'
 import type { LaidOutFloor, LaidOutModel, LaidOutRoom, Segment } from './types'
-import { stairZ } from './layout'
+import { stairGeom } from './layout'
 import { Furniture, B, Tree, Pine, type Mats } from './Furniture'
 import { HotspotMarker } from '@/engine/hotspot/HotspotMarker'
 import { categoryMeta } from '@/data/hospital'
@@ -136,8 +136,8 @@ function Floor({ floor, model, explodeRef, isolatedFloor, isolationMode, transpa
 
   // inti vertikal: kedalaman blok lift & tinggi anak tangga
   const liftD = d / 2 - 0.2 - spec.corridorWidth / 2
-  const STEPS = 9
-  const riser = Hw / STEPS
+  const st = stairGeom(model)
+  const riser = Hw / st.steps
 
   // titik rute
   const routePts = useMemo(() => seg?.s.points.map(([x, z]) => new THREE.Vector3(x, 0.08, z)) ?? [], [seg])
@@ -154,7 +154,9 @@ function Floor({ floor, model, explodeRef, isolatedFloor, isolationMode, transpa
         <B p={[0, Hw / 2, -(spec.corridorWidth / 2 + liftD / 2)]} s={[spec.coreWidth - 0.2, Hw, liftD]} m={mats.core} />
         <B p={[0, 1.1, -spec.corridorWidth / 2 - 0.01]} s={[1.6, 2.2, 0.05]} m={mats.steel} />
         <B p={[0, 0.013, 0]} s={[spec.coreWidth - 0.2, 0.02, spec.corridorWidth]} m={mats.corridor} />
-        {Array.from({ length: STEPS }).map((_, i) => <B key={i} p={[0, ((i + 1) * riser) / 2, stairZ(model) + 0.25 + i * 0.42]} s={[spec.coreWidth - 0.7, (i + 1) * riser, 0.42]} m={mats.white} />)}
+        {/* tangga naik ke arah selatan; lajur barat dibiarkan terbuka sebagai jalan */}
+        {Array.from({ length: st.steps }).map((_, i) => <B key={i} p={[st.flightX - model.coreX, ((i + 1) * riser) / 2, st.z0 + i * st.run + st.run / 2]} s={[st.flightW, (i + 1) * riser, st.run]} m={mats.white} />)}
+        <B p={[st.flightX - model.coreX - st.flightW / 2 - 0.03, Hw / 2, (st.z0 + st.z1) / 2]} s={[0.05, Hw, st.z1 - st.z0]} m={mats.wall} />
       </group>
 
       {/* ruangan */}

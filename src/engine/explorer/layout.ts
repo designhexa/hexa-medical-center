@@ -57,16 +57,31 @@ export function routeTo(model: LaidOutModel, toId: string, fromId: 'entrance' | 
     return [{ level: to.level, points: dedupe([...start, [t[0][0], 0], ...t.slice(1)]) }]
   }
   // perpindahan lantai lewat area tangga di sisi selatan inti vertikal
-  const core = model.coreX
-  const stair: [number, number] = [core, stairZ(model)]
+  const st = stairGeom(model)
+  // naik: lewat lajur samping tangga menuju kaki tangga
+  const upFrom: [number, number][] = [[st.laneX, 0], [st.laneX, st.z0 - 0.45], [st.flightX, st.z0 - 0.45]]
+  // tiba: dari bordes di ujung atas tangga, kembali lewat lajur samping ke koridor
+  const arrive: [number, number][] = [[st.flightX, st.landingZ], [st.laneX, st.landingZ], [st.laneX, 0]]
   return [
-    { level: startFloorLevel, points: dedupe([...start, [core, 0], stair]) },
-    { level: to.level, points: dedupe([stair, [core, 0], [to.doorX, 0], [to.doorX, to.doorZ], [to.cx, to.cz]]) },
+    { level: startFloorLevel, points: dedupe([...start, ...upFrom]) },
+    { level: to.level, points: dedupe([...arrive, [to.doorX, 0], [to.doorX, to.doorZ], [to.cx, to.cz]]) },
   ].filter((s) => s.points.length > 1 && startX !== undefined)
 }
 
-/** Titik kaki tangga (z) pada inti vertikal, tepat di sisi selatan lobi lift. */
-export const stairZ = (model: LaidOutModel) => model.spec.corridorWidth / 2 + 0.9
+/**
+ * Tata letak tangga di sisi selatan inti vertikal: satu lajur tangga di sisi timur (naik ke arah +z)
+ * dan lajur jalan di sisi barat. Dipakai bersama oleh model 3D dan perhitungan rute.
+ */
+export function stairGeom(model: LaidOutModel) {
+  const { coreWidth: W, corridorWidth: cw } = model.spec
+  const core = model.coreX
+  const flightW = 1.4, run = 0.4, steps = 9
+  const flightX = core + W / 2 - 0.1 - flightW / 2
+  const laneX = (core - W / 2 + (flightX - flightW / 2)) / 2
+  const z0 = cw / 2 + 1.0
+  const z1 = z0 + steps * run
+  return { flightW, run, steps, flightX, laneX, z0, z1, landingZ: z1 + 0.75 }
+}
 
 function dedupe(pts: [number, number][]): [number, number][] {
   return pts.filter((p, i) => i === 0 || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1])
