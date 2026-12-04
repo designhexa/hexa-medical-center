@@ -70,7 +70,12 @@ export default function ExplorerCanvas(p: ExplorerCanvasProps) {
   const H = model.spec.floorHeight, n = model.floors.length
   const embedded = variant === 'embedded'
 
-  const segments: Segment[] = useMemo(() => (p.selectedRoomId ? routeTo(model, p.selectedRoomId, p.routeFromId ?? 'entrance') : []), [model, p.selectedRoomId, p.routeFromId])
+  // tujuan di lantai lain: tampilkan hanya rute di lantai tujuan, sehingga panah dimulai dari tangga (bukan dari pintu depan)
+  const segments: Segment[] = useMemo(() => {
+    if (!p.selectedRoomId) return []
+    const all = routeTo(model, p.selectedRoomId, p.routeFromId ?? 'entrance')
+    return all.length > 1 ? all.slice(-1) : all
+  }, [model, p.selectedRoomId, p.routeFromId])
   const sel = p.selectedRoomId ? model.roomById(p.selectedRoomId) : undefined
   const exTarget = typeof p.explode === 'number' ? p.explode : 0.6
 
